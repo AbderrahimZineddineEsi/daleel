@@ -16,6 +16,7 @@ data/*
 !data/250_fatwa_relevance_questions.csv
 !data/500_fatwa_relevance_questions.csv
 !data/200_big3_questions.csv
+!data/youtube_fawzan_test_questions.csv
 !data/evaluation_candidates_100.json
 !data/evaluation_candidates_100.csv
 !data/evaluation_ground_truth.json

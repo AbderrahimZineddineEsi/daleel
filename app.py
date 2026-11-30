@@ -94,7 +94,9 @@ DATA_FILES = MULTI_SCHOLAR_DATA_FILES
 # Abdullah al-Manee (233 fatwas), Abdulaziz Aal ash-Sheikh (135), Saleh bin Humaid (48).
 # Re-enable any of them by adding their `source` name here. Filtering happens at
 # load time only; data files and embeddings on disk are untouched.
-INCLUDED_SCHOLARS = ["Ibn Baz", "Ibn Uthaymeen", "Al-Lajnah Ad-Daimah", "Saleh Al-Fawzan"]
+INCLUDED_SCHOLARS = ["Ibn Baz", "Ibn Uthaymeen", "Al-Lajnah Ad-Daimah", "Saleh Al-Fawzan",
+                     # data/extra/: fatwas transcribed from YouTube by Tadqeeq (scripts/build_extra_dataset.py)
+                     "Saleh Al-Fawzan (YouTube)"]
 
 EMBEDDER_MODEL_NAME = "Qwen/Qwen3-Embedding-0.6B"
 RERANKER_MODEL_NAME = "ALJIACHI/Mizan-Rerank-v3-Turbo"
@@ -657,6 +659,34 @@ def parse_categories(value: Any) -> list[str]:
     return [x.strip() for x in re.split(r"[,;]", text) if x.strip()]
 
 
+EXTRA_DATASETS_DIRNAME = "extra"
+
+
+def append_extra_datasets(data_dir: Path, df: pd.DataFrame, embeddings: torch.Tensor):
+    """Append every dataset under data/extra/<name>/ (clean.csv + embeddings.pt, same schema and embedder as
+    the main corpus) after the main corpus. Each one is a separate `source`, so it can be compared with the
+    others. fatwa_id continues after the main corpus's ids so it stays unique."""
+    extra_root = data_dir / EXTRA_DATASETS_DIRNAME
+    if not extra_root.is_dir():
+        return df, embeddings
+    for folder in sorted(p for p in extra_root.iterdir() if p.is_dir()):
+        csv_path, emb_path = folder / "clean.csv", folder / "embeddings.pt"
+        if not (csv_path.exists() and emb_path.exists()):
+            print(f"Skipping extra dataset {folder.name}: needs clean.csv and embeddings.pt")
+            continue
+        extra_df = pd.read_csv(csv_path)
+        extra_emb = torch.load(emb_path, map_location="cpu", weights_only=True).float()
+        if extra_emb.ndim != 2 or extra_emb.shape != (len(extra_df), embeddings.shape[1]):
+            raise ValueError(f"Extra dataset {folder.name}: embeddings {tuple(extra_emb.shape)} "
+                             f"do not match {len(extra_df)} rows x {embeddings.shape[1]}")
+        extra_df = extra_df.copy()
+        extra_df["fatwa_id"] = int(df["fatwa_id"].max()) + 1 + np.arange(len(extra_df))
+        df = pd.concat([df, extra_df], ignore_index=True)
+        embeddings = torch.cat([embeddings, F.normalize(extra_emb, p=2, dim=1)], dim=0).contiguous()
+        print(f"Added extra dataset {folder.name}: {len(extra_df):,} fatwas ({extra_df['source'].iloc[0]})")
+    return df, embeddings
+
+
 def load_project_assets(data_dir: Path):
     """Loads either multi-scholar corpus assets, or falls back to Bin Baz base corpus."""
     multi_csv = data_dir / "multi_scholar_clean.csv"
@@ -717,6 +747,7 @@ def load_project_assets(data_dir: Path):
         raise ValueError(f"Expected embedding dimension 1024, got {embeddings.shape[1]}")
 
     embeddings = F.normalize(embeddings, p=2, dim=1)
+    df, embeddings = append_extra_datasets(data_dir, df, embeddings)
 
     required_cols = {"fatwa_id", "source", "title", "question", "answer"}
     missing_cols = required_cols - set(df.columns)
