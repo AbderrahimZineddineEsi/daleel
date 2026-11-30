@@ -17,6 +17,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import resource
 import json
 import re
 import time
@@ -53,7 +55,13 @@ def main() -> None:
     ap.add_argument("--data-dir", default=Path(__file__).resolve().parents[1] / "data", type=Path)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--mismatch-below", type=float, default=0.30,
+                    help="flag a fatwa whose title and answer have a cosine below this (at 300 fatwas: the one mislabelled video is 0.197, the next lowest 0.40, median 0.75)")
+    ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"],
+                    help="bf16 halves the RAM on CPU (vectors differ from fp32 in the 3rd-4th decimal)")
+    ap.add_argument("--threads", type=int, default=4, help="CPU threads (leave some for a running Tadqeeq server)")
     a = ap.parse_args()
+    torch.set_num_threads(a.threads)
 
     rows = [json.loads(line) for line in a.input.read_text(encoding="utf-8").splitlines() if line.strip()]
     records = []
@@ -69,8 +77,16 @@ def main() -> None:
 
     from sentence_transformers import SentenceTransformer
 
+    out = a.data_dir / "extra" / a.name
+    out.mkdir(parents=True, exist_ok=True)
+    # Embeddings of earlier builds, keyed by the exact texts: a rebuild only encodes new or changed fatwas
+    cache_path = out / "embed_cache.pt"
+    cache = torch.load(cache_path, weights_only=True) if cache_path.exists() else {}
+    key = lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()
+
     t_load = time.time()
-    embedder = SentenceTransformer(EMBEDDER_MODEL_NAME, device=a.device)
+    dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[a.dtype]
+    embedder = SentenceTransformer(EMBEDDER_MODEL_NAME, device=a.device, model_kwargs={"torch_dtype": dtype})
     embedder.max_seq_length = MAX_SEQ_LENGTH
     load_s = time.time() - t_load
 
@@ -79,27 +95,42 @@ def main() -> None:
     df["embed_token_count"] = counts
     df["truncated"] = df["embed_token_count"] > MAX_SEQ_LENGTH
 
+    # the retrieval vector (title — answer) plus title and answer alone, for the title/answer mismatch check
+    wanted = list(dict.fromkeys(texts + df["title"].tolist() + df["answer"].tolist()))
+    todo = [t for t in wanted if key(t) not in cache]
     if a.device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
     t0 = time.time()
-    emb = embedder.encode(texts, batch_size=a.batch_size, normalize_embeddings=True, show_progress_bar=True)
+    if todo:
+        new = embedder.encode(todo, batch_size=a.batch_size, normalize_embeddings=True, show_progress_bar=False,
+                              convert_to_tensor=True)
+        for t, v in zip(todo, torch.as_tensor(new).float()):
+            cache[key(t)] = v.clone()
     encode_s = time.time() - t0
-    emb = torch.as_tensor(emb, dtype=torch.float32)
+    torch.save(cache, cache_path)
+    vec = lambda t: cache[key(t)]
+    emb = torch.stack([vec(t) for t in texts])
     assert emb.shape == (len(df), 1024), emb.shape
 
-    out = a.data_dir / "extra" / a.name
-    out.mkdir(parents=True, exist_ok=True)
+    # Title/answer mismatch: a YouTube title that does not describe the video's answer (seen once in 250: a title on
+    # qadar over an answer on udhiya). Cosine of the title alone vs the answer alone; low = suspicious, kept but flagged.
+    df["title_answer_sim"] = [round(float(vec(t) @ vec(x)), 4) for t, x in zip(df["title"], df["answer"])]
+    df["title_mismatch"] = df["title_answer_sim"] < a.mismatch_below
+
     df.to_csv(out / "clean.csv", index=False)
     torch.save(emb, out / "embeddings.pt")
     meta = {
         "model": EMBEDDER_MODEL_NAME, "embed_dim": 1024, "max_seq_length": MAX_SEQ_LENGTH,
         "n_rows": len(df), "n_truncated": int(df["truncated"].sum()), "source": a.source,
-        "input": str(a.input), "device": a.device,
-        "gpu": torch.cuda.get_device_name(0) if a.device.startswith("cuda") else None,
-        "model_load_s": round(load_s, 2), "encode_s": round(encode_s, 2),
-        "encode_ms_per_fatwa": round(1000 * encode_s / max(1, len(df)), 1),
+        "device": a.device, "dtype": a.dtype, "gpu": torch.cuda.get_device_name(0) if a.device.startswith("cuda") else None,
+        "model_load_s": round(load_s, 2), "texts_encoded": len(todo), "texts_reused": len(wanted) - len(todo),
+        "encode_s": round(encode_s, 2), "encode_ms_per_text": round(1000 * encode_s / max(1, len(todo)), 1),
         "peak_vram_mb": round(torch.cuda.max_memory_allocated() / 2**20) if a.device.startswith("cuda") else None,
         "median_tokens": int(pd.Series(counts).median()),
+        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+        "mismatch_below": a.mismatch_below, "n_mismatch": int(df["title_mismatch"].sum()),
+        "title_answer_sim": {q: round(float(df["title_answer_sim"].quantile(q)), 3) for q in (0.0, 0.05, 0.25, 0.5)},
+        "lowest_sim": df.nsmallest(8, "title_answer_sim")[["links", "title", "title_answer_sim"]].to_dict("records"),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
     }
     (out / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))

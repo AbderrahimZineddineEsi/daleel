@@ -7,6 +7,7 @@ overall (all included scholars) and within its own source. Dense retrieval only 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -23,11 +24,23 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--questions", required=True, type=Path)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"])
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--out", type=Path, help="save the per-question ranks and summary here (JSON)")
     a = ap.parse_args()
+    torch.set_num_threads(a.threads)
 
-    df, emb, _ = app.load_project_assets(ROOT / "data")
+    # lean load: only the columns the check needs (the full corpus is ~0.5 GB in pandas), same row filter as app.py
+    data = ROOT / "data"
+    df = pd.read_csv(data / "multi_scholar_clean.csv", usecols=["fatwa_id", "source", "title", "links"])
+    emb = torch.load(data / "qwen3_06b_multi_scholar_embeddings.pt", map_location="cpu", weights_only=True).float()
+    emb = torch.nn.functional.normalize(emb, dim=1)
+    df, emb = app.append_extra_datasets(data, df, emb)
+    keep = df["source"].isin(app.INCLUDED_SCHOLARS).to_numpy()
+    df, emb = df.loc[keep].reset_index(drop=True), emb[torch.as_tensor(keep)]
     from sentence_transformers import SentenceTransformer
-    model = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=a.device)
+    dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[a.dtype]
+    model = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=a.device, model_kwargs={"torch_dtype": dtype})
     model.max_seq_length = app.EMBEDDER_MAX_SEQ_LENGTH
 
     qs = pd.read_csv(a.questions)
@@ -57,7 +70,15 @@ def main() -> None:
     print(f"\nwithin source: hit@1 {(r <= 1).mean():.0%}  hit@3 {(r <= 3).mean():.0%}  hit@5 {(r <= 5).mean():.0%}")
     print(f"overall ({len(df):,} fatwas): hit@1 {(o <= 1).mean():.0%}  hit@5 {(o <= 5).mean():.0%}  "
           f"hit@20 {(o <= 20).mean():.0%}  median rank {o.median():.0f}")
-    print(f"{len(qs)} queries in {el:.1f}s on {a.device}")
+    print(f"{len(qs)} queries in {el:.1f}s on {a.device} ({a.dtype})")
+    if a.out:
+        summary = {"questions": len(qs), "corpus": len(df), "device": a.device, "dtype": a.dtype,
+                   "within_source": {f"hit@{k}": round(float((r <= k).mean()), 3) for k in (1, 3, 5)},
+                   "overall": {**{f"hit@{k}": round(float((o <= k).mean()), 3) for k in (1, 5, 20)},
+                               "median_rank": float(o.median()) if len(o) else None},
+                   "rows": out.to_dict("records")}
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(summary, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
