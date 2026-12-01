@@ -94,9 +94,8 @@ DATA_FILES = MULTI_SCHOLAR_DATA_FILES
 # Abdullah al-Manee (233 fatwas), Abdulaziz Aal ash-Sheikh (135), Saleh bin Humaid (48).
 # Re-enable any of them by adding their `source` name here. Filtering happens at
 # load time only; data files and embeddings on disk are untouched.
-INCLUDED_SCHOLARS = ["Ibn Baz", "Ibn Uthaymeen", "Al-Lajnah Ad-Daimah", "Saleh Al-Fawzan",
-                     # data/extra/: fatwas transcribed from YouTube by Tadqeeq (scripts/build_extra_dataset.py)
-                     "Saleh Al-Fawzan (YouTube)"]
+# The scholars of data/extra/ datasets (e.g. fatwas transcribed from YouTube by Tadqeeq) are added at load time.
+INCLUDED_SCHOLARS = ["Ibn Baz", "Ibn Uthaymeen", "Al-Lajnah Ad-Daimah", "Saleh Al-Fawzan"]
 
 EMBEDDER_MODEL_NAME = "Qwen/Qwen3-Embedding-0.6B"
 RERANKER_MODEL_NAME = "ALJIACHI/Mizan-Rerank-v3-Turbo"
@@ -338,6 +337,7 @@ I18N: dict[str, dict[str, str]] = {
         "copy_answer": "نسخ الإجابة",
         "copied": "تم النسخ!",
         "original_link": "المصدر ↗",
+        "youtube_link": "شاهد على يوتيوب ↗",
         "verdict_answers": "تجيب على السؤال",
         "verdict_does_not_answer": "لا تجيب",
         "verdict_unknown": "غير محدد",
@@ -391,6 +391,7 @@ I18N: dict[str, dict[str, str]] = {
         "copy_answer": "Copy answer",
         "copied": "Copied!",
         "original_link": "Original ↗",
+        "youtube_link": "Watch on YouTube ↗",
         "verdict_answers": "Answers it",
         "verdict_does_not_answer": "Does not answer",
         "verdict_unknown": "Unknown",
@@ -660,30 +661,73 @@ def parse_categories(value: Any) -> list[str]:
 
 
 EXTRA_DATASETS_DIRNAME = "extra"
+# Hugging Face datasets tagged this way (made by Tadqeeq's YouTube notebook) are downloaded into data/extra/hf/.
+# DALEEL_EXTRA_AUTHORS: comma-separated HF users whose tagged datasets are loaded ("" turns discovery off);
+# DALEEL_EXTRA_DATASETS: extra repo ids to load whatever their tag. Private datasets need HF_TOKEN.
+HF_EXTRA_TAG = "daleel-fatwas"
+HF_EXTRA_AUTHORS = os.environ.get("DALEEL_EXTRA_AUTHORS", "ZenoAbderrahim")
+HF_EXTRA_DATASETS = os.environ.get("DALEEL_EXTRA_DATASETS", "")
+
+
+def sync_hf_extra_datasets(data_dir: Path) -> None:
+    """Download the Daleel part of every run of every tagged dataset (runs/<run>/daleel/: clean.csv + embeddings.pt)
+    into data/extra/hf/<owner>__<name>/. Only new or changed files are fetched; offline, the copies on disk are used."""
+    from huggingface_hub import HfApi, snapshot_download
+
+    api = HfApi()
+    repos = {r.strip() for r in HF_EXTRA_DATASETS.split(",") if r.strip()}
+    for author in (x.strip() for x in HF_EXTRA_AUTHORS.split(",") if x.strip()):
+        try:
+            repos |= {d.id for d in api.list_datasets(author=author, filter=HF_EXTRA_TAG)}
+        except Exception as e:
+            print(f"Notice: could not list {author}'s Daleel datasets ({type(e).__name__}); using what is on disk.")
+    for repo in sorted(repos):
+        try:
+            snapshot_download(repo, repo_type="dataset", local_dir=data_dir / EXTRA_DATASETS_DIRNAME / "hf" / repo.replace("/", "__"),
+                              allow_patterns=["dataset.json", "runs/*/daleel/clean.csv", "runs/*/daleel/embeddings.pt",
+                                              "runs/*/daleel/metadata.json"])
+            print(f"Synced extra dataset {repo}")
+        except Exception as e:
+            print(f"Notice: could not sync {repo} ({type(e).__name__}: {str(e)[:120]}); using what is on disk.")
 
 
 def append_extra_datasets(data_dir: Path, df: pd.DataFrame, embeddings: torch.Tensor):
-    """Append every dataset under data/extra/<name>/ (clean.csv + embeddings.pt, same schema and embedder as
-    the main corpus) after the main corpus. Each one is a separate `source`, so it can be compared with the
-    others. fatwa_id continues after the main corpus's ids so it stays unique."""
+    """Append every extra dataset found under data/extra/ (any folder with clean.csv + embeddings.pt, same schema
+    and embedder as the main corpus: data/extra/<name>/ by hand, data/extra/hf/<repo>/runs/<run>/daleel/ from the
+    Hub) after the main corpus. Each keeps its own `source` (scholar), which is added to INCLUDED_SCHOLARS. A fatwa
+    whose link is already loaded (the same video in two parts) is skipped. fatwa_id continues after the main
+    corpus's ids so it stays unique."""
     extra_root = data_dir / EXTRA_DATASETS_DIRNAME
     if not extra_root.is_dir():
         return df, embeddings
-    for folder in sorted(p for p in extra_root.iterdir() if p.is_dir()):
+    seen_links: set[str] = set()
+    folders = sorted({p.parent for p in extra_root.rglob("clean.csv") if ".cache" not in p.parts})
+    for folder in folders:
         csv_path, emb_path = folder / "clean.csv", folder / "embeddings.pt"
-        if not (csv_path.exists() and emb_path.exists()):
-            print(f"Skipping extra dataset {folder.name}: needs clean.csv and embeddings.pt")
+        name = folder.relative_to(extra_root).as_posix()
+        if not emb_path.exists():
+            print(f"Skipping extra dataset {name}: needs clean.csv and embeddings.pt")
             continue
         extra_df = pd.read_csv(csv_path)
         extra_emb = torch.load(emb_path, map_location="cpu", weights_only=True).float()
         if extra_emb.ndim != 2 or extra_emb.shape != (len(extra_df), embeddings.shape[1]):
             raise ValueError(f"Extra dataset {folder.name}: embeddings {tuple(extra_emb.shape)} "
                              f"do not match {len(extra_df)} rows x {embeddings.shape[1]}")
-        extra_df = extra_df.copy()
+        links = extra_df["links"].fillna("").astype(str) if "links" in extra_df.columns else pd.Series([""] * len(extra_df))
+        new = (~links.isin(seen_links) & ~links.duplicated()) | (links == "")
+        seen_links |= set(links[new & (links != "")])
+        mask = new.to_numpy().copy()
+        extra_df, extra_emb = extra_df.loc[mask].reset_index(drop=True), extra_emb[torch.from_numpy(mask)]
+        if extra_df.empty:
+            print(f"Extra dataset {name}: every fatwa already loaded")
+            continue
         extra_df["fatwa_id"] = int(df["fatwa_id"].max()) + 1 + np.arange(len(extra_df))
         df = pd.concat([df, extra_df], ignore_index=True)
         embeddings = torch.cat([embeddings, F.normalize(extra_emb, p=2, dim=1)], dim=0).contiguous()
-        print(f"Added extra dataset {folder.name}: {len(extra_df):,} fatwas ({extra_df['source'].iloc[0]})")
+        for source in extra_df["source"].dropna().unique():
+            if source not in INCLUDED_SCHOLARS:
+                INCLUDED_SCHOLARS.append(source)
+        print(f"Added extra dataset {name}: {len(extra_df):,} fatwas ({extra_df['source'].iloc[0]})")
     return df, embeddings
 
 
@@ -2020,7 +2064,8 @@ def fatwa_card(
     tags = "".join(f'<span class="fq-cat fq-ar">{esc(cat)}</span>' for cat in categories)
 
     link = _safe_url(row.get("links", ""))
-    orig_text = I18N[lang]["original_link"]
+    is_video = re.search(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/", link or "", re.IGNORECASE)
+    orig_text = I18N[lang]["youtube_link" if is_video else "original_link"]
     link_html = (
         f'<a class="fq-btn primary" href="{esc(link)}" target="_blank" rel="noopener noreferrer">{esc(orig_text)}</a>'
         if link
@@ -3294,6 +3339,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.no_download:
         ensure_data(args.data_dir)
+        sync_hf_extra_datasets(args.data_dir)
 
     settings = Settings(
         data_dir=args.data_dir,

@@ -162,6 +162,13 @@ Final set: **5,420 pairs, 48.1% positive / 51.9% negative, 906 distinct question
 
 Three smaller sources are also in the cleaned dataset but are **excluded from search**: Abdullah al-Manee' (233 fatwas), Abdulaziz Aal ash-Sheikh (135) and Saleh bin Humaid (48). With so few fatwas, they rarely contain an answer to a given question. They mostly added near-miss results and made the per-scholar mode noisy. They were still used when building and evaluating the judge (the numbers above cover all seven sources). Re-enabling them is a one-line change to `INCLUDED_SCHOLARS` in `app.py`.
 
+**Fatwas transcribed from YouTube.** On start, the app downloads every Hugging Face dataset tagged `daleel-fatwas`
+whose owner is in `DALEEL_EXTRA_AUTHORS` (default `ZenoAbderrahim`; set it to `""` to turn this off). You can also
+name repos directly in `DALEEL_EXTRA_DATASETS`. The tagged datasets are made by Tadqeeq's Kaggle notebook (Wahy-Transcriber repo,
+`youtube_fatwas/`). Each one is its own scholar, such as **Saleh Al-Fawzan (YouTube)**, and each of its fatwas has a "Watch on YouTube"
+button. Private datasets need `HF_TOKEN`. Hand-made folders in `data/extra/<name>/` (`clean.csv` + `embeddings.pt`)
+also load; a video found twice is kept once.
+
 Text cleaning is deliberately light: encoding repair, NFKC normalization, removal of scraping artifacts, and deduplication. There is no stemming and no diacritic stripping. Each fatwa is embedded as `title + answer` up to 1,024 tokens. 1,355 of the 40,062 fatwas (3.4%) are longer and get truncated for embedding only; the full text is always shown. The cleaned corpus and embeddings are published as a [Hugging Face dataset](https://huggingface.co/datasets/ZenoAbderrahim/binbaz_fatwas_rag).
 
 ## Quick Start
