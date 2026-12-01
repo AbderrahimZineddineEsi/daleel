@@ -338,6 +338,7 @@ I18N: dict[str, dict[str, str]] = {
         "copied": "تم النسخ!",
         "original_link": "المصدر ↗",
         "youtube_link": "شاهد على يوتيوب ↗",
+        "archive_link": "استمع على archive.org ↗",
         "verdict_answers": "تجيب على السؤال",
         "verdict_does_not_answer": "لا تجيب",
         "verdict_unknown": "غير محدد",
@@ -392,6 +393,7 @@ I18N: dict[str, dict[str, str]] = {
         "copied": "Copied!",
         "original_link": "Original ↗",
         "youtube_link": "Watch on YouTube ↗",
+        "archive_link": "Listen on archive.org ↗",
         "verdict_answers": "Answers it",
         "verdict_does_not_answer": "Does not answer",
         "verdict_unknown": "Unknown",
@@ -2072,6 +2074,15 @@ def error_modal_html(errors: list[str], user_query: str, steps: list[Stat], tb: 
     return "\n".join(body)
 
 
+def link_label_key(link: str | None) -> str:
+    """The I18N key of a fatwa's source button: YouTube, archive.org (Tadqeeq's extra datasets) or a plain link."""
+    if re.search(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/", link or "", re.IGNORECASE):
+        return "youtube_link"
+    if re.search(r"^https?://([\w-]+\.)*archive\.org/", link or "", re.IGNORECASE):
+        return "archive_link"
+    return "original_link"
+
+
 def fatwa_card(
     row: pd.Series,
     judge: FatwaJudgement | None = None,
@@ -2083,8 +2094,7 @@ def fatwa_card(
     tags = "".join(f'<span class="fq-cat fq-ar">{esc(cat)}</span>' for cat in categories)
 
     link = _safe_url(row.get("links", ""))
-    is_video = re.search(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/", link or "", re.IGNORECASE)
-    orig_text = I18N[lang]["youtube_link" if is_video else "original_link"]
+    orig_text = I18N[lang][link_label_key(link)]
     link_html = (
         f'<a class="fq-btn primary" href="{esc(link)}" target="_blank" rel="noopener noreferrer">{esc(orig_text)}</a>'
         if link

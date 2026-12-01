@@ -2,7 +2,7 @@
 
 Input: a fatwas.jsonl written by Tadqeeq's youtube_fatwas/scripts/run_tadqeeq.py, one row per video with
 `title`, `url` and `answer_tadqeeq` (the transcript with the quotes Laya confirmed replaced by their canonical
-text), or a passages.jsonl from Tadqeeq's youtube_fatwas/kaggle/slice_lectures.py, where a long video (a lecture)
+text; `group`, when there is one, e.g. an archive.org ZIP's topic, becomes the row's categories), or a passages.jsonl from Tadqeeq's youtube_fatwas/kaggle/slice_lectures.py, where a long video (a lecture)
 is cut into passages: rows with `part`, `parts`, `start_s` (and a url that opens the video there). A passage's title
 is the lecture's, so passages skip the title/answer mismatch check. Output, in data/extra/<name>/ (loaded by
 app.py's append_extra_datasets):
@@ -55,6 +55,14 @@ def clean_answer(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def categories(row: dict) -> str:
+    """The row's `group` (an archive.org ZIP or folder, e.g. "أحكام الصيام") as a categories cell, written like the
+    main corpus's (a Python list literal: "['التفسير']"; app.py parse_categories reads it); "[]" without one."""
+    g = row.get("group")
+    groups = [str(x).strip() for x in (g if isinstance(g, list) else [g]) if x is not None and str(x).strip()]
+    return str(groups)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, type=Path)
@@ -79,7 +87,7 @@ def main() -> None:
             continue
         title = r["title"].strip()
         rec = {"source": a.source, "title": title, "question": title, "answer": answer,
-               "links": r["url"], "categories": "[]", "embed_text": f"{title} — {answer}"}
+               "links": r["url"], "categories": categories(r), "embed_text": f"{title} — {answer}"}
         if r.get("part") is not None:
             rec.update(part=int(r["part"]), parts=int(r.get("parts") or 0), start_s=float(r.get("start_s") or 0))
         records.append(rec)
