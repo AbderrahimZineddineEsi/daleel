@@ -671,7 +671,8 @@ HF_EXTRA_DATASETS = os.environ.get("DALEEL_EXTRA_DATASETS", "")
 
 def sync_hf_extra_datasets(data_dir: Path) -> None:
     """Download the Daleel part of every run of every tagged dataset (runs/<run>/daleel/: clean.csv + embeddings.pt)
-    into data/extra/hf/<owner>__<name>/. Only new or changed files are fetched; offline, the copies on disk are used."""
+    and its exclusions.json (rows hidden from Daleel) into data/extra/hf/<owner>__<name>/. Only new or changed files
+    are fetched; offline, the copies on disk are used."""
     from huggingface_hub import HfApi, snapshot_download
 
     api = HfApi()
@@ -684,23 +685,38 @@ def sync_hf_extra_datasets(data_dir: Path) -> None:
     for repo in sorted(repos):
         try:
             snapshot_download(repo, repo_type="dataset", local_dir=data_dir / EXTRA_DATASETS_DIRNAME / "hf" / repo.replace("/", "__"),
-                              allow_patterns=["dataset.json", "runs/*/daleel/clean.csv", "runs/*/daleel/embeddings.pt",
-                                              "runs/*/daleel/metadata.json"])
+                              allow_patterns=["dataset.json", "exclusions.json", "runs/*/daleel/clean.csv",
+                                              "runs/*/daleel/embeddings.pt", "runs/*/daleel/metadata.json"])
             print(f"Synced extra dataset {repo}")
         except Exception as e:
             print(f"Notice: could not sync {repo} ({type(e).__name__}: {str(e)[:120]}); using what is on disk.")
+
+
+def excluded_links(extra_root: Path) -> set[str]:
+    """Every link in any exclusions.json under data/extra/ ({"links": {"<link>": {"reason", "at"}}}; an HF dataset
+    keeps it at its root, data/extra/hf/<owner>__<name>/exclusions.json). The union applies to every extra folder,
+    so a hand-made copy of the same videos (data/extra/fawzan_youtube/) is hidden too."""
+    out: set[str] = set()
+    for path in sorted(p for p in extra_root.rglob("exclusions.json") if ".cache" not in p.parts):
+        try:
+            out |= {str(k) for k in (json.loads(path.read_text(encoding="utf-8")).get("links") or {})}
+        except (OSError, ValueError, AttributeError) as e:
+            print(f"Notice: could not read {path} ({type(e).__name__}); nothing excluded there.")
+    return out
 
 
 def append_extra_datasets(data_dir: Path, df: pd.DataFrame, embeddings: torch.Tensor):
     """Append every extra dataset found under data/extra/ (any folder with clean.csv + embeddings.pt, same schema
     and embedder as the main corpus: data/extra/<name>/ by hand, data/extra/hf/<repo>/runs/<run>/daleel/ from the
     Hub) after the main corpus. Each keeps its own `source` (scholar), which is added to INCLUDED_SCHOLARS. A fatwa
-    whose link is already loaded (the same video in two parts) is skipped. fatwa_id continues after the main
-    corpus's ids so it stays unique."""
+    whose link is already loaded (the same video in two parts) is skipped, and so is one whose link is in any
+    dataset's exclusions.json (matched against every extra folder). fatwa_id continues after the main corpus's ids
+    so it stays unique."""
     extra_root = data_dir / EXTRA_DATASETS_DIRNAME
     if not extra_root.is_dir():
         return df, embeddings
     seen_links: set[str] = set()
+    hidden = excluded_links(extra_root)
     folders = sorted({p.parent for p in extra_root.rglob("clean.csv") if ".cache" not in p.parts})
     for folder in folders:
         csv_path, emb_path = folder / "clean.csv", folder / "embeddings.pt"
@@ -714,12 +730,15 @@ def append_extra_datasets(data_dir: Path, df: pd.DataFrame, embeddings: torch.Te
             raise ValueError(f"Extra dataset {folder.name}: embeddings {tuple(extra_emb.shape)} "
                              f"do not match {len(extra_df)} rows x {embeddings.shape[1]}")
         links = extra_df["links"].fillna("").astype(str) if "links" in extra_df.columns else pd.Series([""] * len(extra_df))
-        new = (~links.isin(seen_links) & ~links.duplicated()) | (links == "")
+        excluded = links.isin(hidden) & (links != "")
+        if excluded.any():
+            print(f"Extra dataset {name}: {int(excluded.sum())} excluded (exclusions.json)")
+        new = ((~links.isin(seen_links) & ~links.duplicated()) | (links == "")) & ~excluded
         seen_links |= set(links[new & (links != "")])
         mask = new.to_numpy().copy()
         extra_df, extra_emb = extra_df.loc[mask].reset_index(drop=True), extra_emb[torch.from_numpy(mask)]
         if extra_df.empty:
-            print(f"Extra dataset {name}: every fatwa already loaded")
+            print(f"Extra dataset {name}: every fatwa already loaded or excluded")
             continue
         extra_df["fatwa_id"] = int(df["fatwa_id"].max()) + 1 + np.arange(len(extra_df))
         df = pd.concat([df, extra_df], ignore_index=True)
