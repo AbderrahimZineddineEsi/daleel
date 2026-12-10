@@ -97,7 +97,7 @@ Our best model, **`M6` (`Base Laya + Clean 3-Teacher 20k, Unbalanced`)**, was tr
 
 #### Full Experimentation Matrix (`M0`–`M8`, All 9 Models `@ p = 0.50`)
 
-To validate every design decision — starting checkpoint (continual FT vs fresh base), teacher mix (DeepSeek vs MiniMax vs 3-Teacher 20k), and class balance (50/50 balanced vs full unbalanced) — we trained 8 controlled models on Kaggle T4×2 (archived in `ZenoAbderrahim/daleel-laya-v2-experiments`, currently private; winning model `M6` will be promoted to the public [HF model repo](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance)) and evaluated all 9 models (`M0`–`M8`) on the exact same unseen benchmarks:
+To validate every design decision — starting checkpoint (continual FT vs fresh base), teacher mix (DeepSeek vs MiniMax vs 3-Teacher 20k), and class balance (50/50 balanced vs full unbalanced) — we trained 8 controlled models on Kaggle T4×2 (experiment archive `ZenoAbderrahim/daleel-laya-v2-experiments`, currently private; winning model `M6` is live on the public [HF model repo](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance), with v1 archived under tag `v1`) and evaluated all 9 models (`M0`–`M8`) on the exact same unseen benchmarks:
 
 | ID | Model Configuration | Slice C (1,000)<br/>Acc / MF1 / AUC | `C1` Written (400)<br/>Acc / AUC | `C2` Fawzan YT (300)<br/>Acc / AUC | `C3` Al-Anazi OOD (300)<br/>Acc / Hard-Neg | `C3` Conv.<br/>(100) | `eval_100`<br/>Acc / AUC |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -128,7 +128,7 @@ In v1, fine-tuning base `laya-multilingual` on 5,420 balanced written pairs lift
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | Base `laya-multilingual` (zero-shot) | none | 61.38% | 27.6% | 0.408 | 29 ms |
 | v1 first iteration | 3,000 pairs, 250 questions | 81.55% | 68.0% | 0.776 | 30 ms |
-| v1 `M0` ([HF](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance)) | 5,420 balanced pairs, 906 questions | 83.52% | 86.4% | 0.835 | 34 ms |
+| v1 `M0` ([HF `v1`](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance/tree/v1)) | 5,420 balanced pairs, 906 questions | 83.52% | 86.4% | 0.835 | 34 ms |
 
 **Per-scholar v1 breakdown (first iteration → v1 `M0`):**
 
@@ -314,7 +314,7 @@ archive/                    # earlier notebook iterations, kept for reference
 
 - **Teacher-distilled training labels.** While v2 combines three teachers (DeepSeek V4.1, MiniMax-M3.1, GPT-4o Mini) and evaluates on a **1,000-pair independent double-audited gold benchmark** with strict question-level splits (zero leakage), training labels still come from LLMs rather than scholars.
 - **Written corpus coverage is centered on four main sources.** Three smaller written sources are excluded by default (see [Corpus](#corpus)); additional scholars are now onboarded via Tadqeeq's YouTube ASR pipeline (`daleel-fatwas` HF datasets).
-- **Next steps:** promote `M6` (`p = 0.30–0.35`) to the public production Hugging Face repo, continue adding YouTube scholars via Tadqeeq, retrain on in-app thumbs up/down feedback, and extract verified Quran and Hadith citations inside answers.
+- **Next steps:** continue adding YouTube scholars via Tadqeeq, retrain on in-app thumbs up/down feedback, and extract verified Quran and Hadith citations inside answers.
 
 ## License & Disclaimer
 

@@ -68,6 +68,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--negatives-per-question", type=int, default=3)
+    ap.add_argument("--threshold", type=float, default=app.DEFAULT_LAYA_THRESHOLD)
     a = ap.parse_args()
     t_all = time.time()
 
@@ -132,7 +133,8 @@ def main() -> None:
                  "fatwa_answer": str(df.at[i, "answer"])[:MAX_CHARS].strip()}
         ans = agent.predict(state, app.LAYA_QUESTION_SCHEMA).get("answers", {}).get("relevance", {})
         p = (ans.get("probabilities") or {}).get("answers-it")
-        return {"choice": ans.get("choice"), "p_answers": None if p is None else round(float(p), 4)}
+        choice = ("answers-it" if float(p) >= a.threshold else "does-not-answer") if p is not None else ans.get("choice")
+        return {"choice": choice, "p_answers": None if p is None else round(float(p), 4)}
 
     rng = random.Random(0)
     expected_rows = [it["expected"] for it in items]

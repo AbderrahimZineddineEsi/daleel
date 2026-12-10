@@ -3,7 +3,7 @@
 Complete data-generation, fine-tuning, and 1,000-pair independent evaluation workspace for Daleel's v2 relevance judge (`laya-multilingual`, 322M).
 
 - **Full Report:** [`REPORT.md`](REPORT.md) *(also mirrored at [`../../docs/daleel-laya-v2-experimentation-report.md`](../../docs/daleel-laya-v2-experimentation-report.md))*
-- **Hugging Face Model Hub:** `ZenoAbderrahim/daleel-laya-v2-experiments` *(currently private; winning `M6` weights to be promoted to [`ZenoAbderrahim/laya-multilingual-fatwa-relevance`](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance))*
+- **Hugging Face Model Hub:** Production `M6` live at [`ZenoAbderrahim/laya-multilingual-fatwa-relevance`](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance) (`v1` archived at tag `v1`); full 8-run archive `ZenoAbderrahim/daleel-laya-v2-experiments` *(currently private)*
 - **Production Winner:** **`M6_base_full_unbal`** (`85.6%` acc / `0.828` F1 / `0.9191` ROC-AUC on 1,000-pair Slice C; `95.7%` on unseen Sheikh Al-Anazi YouTube; recommended cutoff `p = 0.30–0.35`)
 
 ## Directory Layout

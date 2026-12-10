@@ -138,6 +138,8 @@ LAYA_MODELS = [
     "convaiinnovations/laya-multilingual",
 ]
 DEFAULT_LAYA_MODEL = LAYA_MODELS[0]
+# Optimal Macro F1 operating point for M6 on the 1,000-pair Slice C benchmark (0.830 MF1, 0/165 easy-neg FPs)
+DEFAULT_LAYA_THRESHOLD = float(os.environ.get("DALEEL_LAYA_THRESHOLD", "0.30"))
 
 LAYA_QUESTION_SCHEMA = {
     "relevance": {
@@ -1089,10 +1091,16 @@ class FatwaApp:
     # -- candidate judging -------------------------------------------------
 
     def judge_candidates(
-        self, provider: str, model: str, user_query: str, candidates: pd.DataFrame, max_chars: int
+        self,
+        provider: str,
+        model: str,
+        user_query: str,
+        candidates: pd.DataFrame,
+        max_chars: int,
+        laya_threshold: float = DEFAULT_LAYA_THRESHOLD,
     ) -> tuple[dict[int, FatwaJudgement], dict[str, Any]]:
         if provider == PROVIDER_LAYA:
-            return self._judge_laya(model, user_query, candidates, max_chars)
+            return self._judge_laya(model, user_query, candidates, max_chars, threshold=laya_threshold)
         if provider == PROVIDER_GEMINI:
             return self._judge_gemini(model, user_query, candidates, max_chars)
         key = self.ensure_openrouter()
@@ -1101,10 +1109,16 @@ class FatwaApp:
         return self._judge_openrouter_chat(key, model, user_query, candidates, max_chars)
 
     def _judge_laya(
-        self, model: str, user_query: str, candidates: pd.DataFrame, max_chars: int
+        self,
+        model: str,
+        user_query: str,
+        candidates: pd.DataFrame,
+        max_chars: int,
+        threshold: float = DEFAULT_LAYA_THRESHOLD,
     ) -> tuple[dict[int, FatwaJudgement], dict[str, Any]]:
         judge_device = getattr(getattr(self, "s", None), "device_judge", "cpu")
         agent = get_laya_agent(model, device=judge_device)
+        cutoff = DEFAULT_LAYA_THRESHOLD if threshold is None else float(threshold)
         out: dict[int, FatwaJudgement] = {}
         for row in candidates.itertuples(index=False):
             fid = int(row.fatwa_id)
@@ -1117,24 +1131,33 @@ class FatwaApp:
             try:
                 res = agent.predict(state, LAYA_QUESTION_SCHEMA)
                 ans = res.get("answers", {}).get("relevance", {})
-                choice = str(ans.get("choice", "unknown")).strip()
+                raw_choice = str(ans.get("choice", "unknown")).strip()
                 probs = ans.get("probabilities", {}) or {}
                 conf = ans.get("answer_confidence")
-                if conf is None and probs and choice in probs:
-                    conf = probs[choice]
+                if conf is None and probs and raw_choice in probs:
+                    conf = probs[raw_choice]
                 elif conf is None:
                     conf = ans.get("confidence")
 
                 p_ans = (
-                    probs.get("answers-it", 0.0)
-                    if probs
-                    else (conf if choice == "answers-it" else (1.0 - conf if conf else 0.0))
+                    float(probs["answers-it"])
+                    if "answers-it" in probs
+                    else (
+                        float(conf)
+                        if raw_choice == "answers-it" and conf is not None
+                        else (1.0 - float(conf) if conf is not None else 0.0)
+                    )
                 )
+                if "answers-it" in probs:
+                    choice = "answers-it" if p_ans >= cutoff else "does-not-answer"
+                    conf = p_ans if choice == "answers-it" else float(probs.get("does-not-answer", 1.0 - p_ans))
+                else:
+                    choice = raw_choice
                 p_ans_pct = f"{p_ans * 100:.1f}%"
                 is_direct = choice == "answers-it"
                 explanation = (
                     f"Laya neural verdict: {'Direct Answer' if is_direct else 'Does Not Answer'} "
-                    f"(P(answers-it) = {p_ans_pct})"
+                    f"(P(answers-it) = {p_ans_pct}, cutoff {cutoff:.2f})"
                 )
                 out[fid] = FatwaJudgement(
                     verdict=choice,
@@ -1596,6 +1619,7 @@ class FatwaApp:
         filter_verdicts: list[str],
         gemini_api_key: str = "",
         openrouter_api_key: str = "",
+        laya_threshold: float = DEFAULT_LAYA_THRESHOLD,
         lang: str = "ar",
         progress_cb: Any = None,
     ):
@@ -1714,11 +1738,22 @@ class FatwaApp:
                 progress_cb(0.75, "Evaluating relevance with Laya..." if lang == "en" else "جاري فحص الصلة بنموذج لَيا...")
             t0 = time.perf_counter()
             try:
+                cutoff = DEFAULT_LAYA_THRESHOLD if laya_threshold is None else float(laya_threshold)
                 judge_map, usage = self.judge_candidates(
-                    judge_provider, judge_model, user_query, top_n, int(max_candidate_chars)
+                    judge_provider,
+                    judge_model,
+                    user_query,
+                    top_n,
+                    int(max_candidate_chars),
+                    laya_threshold=cutoff,
+                )
+                judge_note = (
+                    f"{len(judge_map)} judged (p≥{cutoff:.2f})"
+                    if judge_provider == PROVIDER_LAYA
+                    else f"{len(judge_map)} judged"
                 )
                 steps.append(
-                    Stat("Judge", time.perf_counter() - t0, **usage, provider=judge_provider, model=judge_model, note=f"{len(judge_map)} judged")
+                    Stat("Judge", time.perf_counter() - t0, **usage, provider=judge_provider, model=judge_model, note=judge_note)
                 )
             except Exception as e:
                 dt = time.perf_counter() - t0
@@ -2933,6 +2968,12 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
                         models_for("judge", PROVIDER_LAYA), value=default_model_for("judge", PROVIDER_LAYA),
                         label="Model", allow_custom_value=True, filterable=True,
                     )
+                    laya_threshold = gr.Slider(
+                        0.10, 0.90, value=DEFAULT_LAYA_THRESHOLD, step=0.05,
+                        label="Laya cutoff P(answers-it)",
+                        info="0.30 recommended for balanced recall (v2 M6); 0.50 for strict precision.",
+                        visible=True,
+                    )
                 filter_verdicts = gr.CheckboxGroup(
                     choices=[(I18N["ar"]["verdict_answers"], "answers-it"), (I18N["ar"]["verdict_does_not_answer"], "does-not-answer")],
                     value=list(VERDICTS),
@@ -3012,7 +3053,7 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
                     f"<dt>Detected GPU</dt><dd>{esc(gpu_desc)} ({esc(gpu_vram)} VRAM)</dd>"
                     f"<dt>Embedder</dt><dd>{esc(EMBEDDER_MODEL_NAME)} · <b>{esc(emb_dev)}</b></dd>"
                     f"<dt>Reranker</dt><dd><b>ALJIACHI/Mizan-Rerank-v3-Turbo</b> · <b>{esc(rer_dev)}</b></dd>"
-                    f"<dt>Judge</dt><dd>{esc(DEFAULT_LAYA_MODEL.split('/')[-1])} · <b>{esc(judge_dev)}</b></dd>"
+                    f"<dt>Judge</dt><dd>{esc(DEFAULT_LAYA_MODEL.split('/')[-1])} (p≥{DEFAULT_LAYA_THRESHOLD:.2f}) · <b>{esc(judge_dev)}</b></dd>"
                     f"<dt>Corpus</dt><dd>{n_fatwas:,} fatwas · {len(available_scholars)} scholars</dd></dl>",
                     elem_classes="fq-flat",
                 )
@@ -3031,6 +3072,7 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
             retrieve_k, rerank_pool, show_n,
             max_candidate_chars, min_rerank_score, filter_verdicts,
             gemini_key_input, openrouter_key_input,
+            laya_threshold,
             lang_state,
         ]
         outputs = [
@@ -3040,7 +3082,7 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
 
         def search(*args, progress=gr.Progress(track_tqdm=True)):
             query_text = args[0]
-            lang = args[-1] if len(args) >= 25 else "ar"
+            lang = args[-1] if args else "ar"
             
             if not (query_text or "").strip():
                 yield (
@@ -3233,8 +3275,11 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
             inputs=rewrite_provider, outputs=rewrite_model,
         )
         judge_provider.change(
-            lambda p: gr.update(choices=models_for("judge", p), value=default_model_for("judge", p)),
-            inputs=judge_provider, outputs=judge_model,
+            lambda p: (
+                gr.update(choices=models_for("judge", p), value=default_model_for("judge", p)),
+                gr.update(visible=(p == PROVIDER_LAYA)),
+            ),
+            inputs=judge_provider, outputs=[judge_model, laya_threshold],
         )
         consensus_provider.change(
             lambda p: gr.update(choices=models_for("consensus", p), value=default_model_for("consensus", p)),
@@ -3258,6 +3303,7 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
             return (
                 False, PROVIDER_GEMINI, default_model_for("rewrite", PROVIDER_GEMINI),
                 True, PROVIDER_LAYA, default_model_for("judge", PROVIDER_LAYA),
+                gr.update(value=DEFAULT_LAYA_THRESHOLD, visible=True),
                 False, PROVIDER_GEMINI, default_model_for("consensus", PROVIDER_GEMINI),
                 False, PROVIDER_GEMINI, default_model_for("summary", PROVIDER_GEMINI),
                 DEFAULT_RETRIEVE_K, DEFAULT_RERANK_POOL, DEFAULT_SHOW_N,
@@ -3270,6 +3316,7 @@ def build_ui(app: FatwaApp) -> gr.Blocks:
             outputs=[
                 rewrite_enabled, rewrite_provider, rewrite_model,
                 judge_enabled, judge_provider, judge_model,
+                laya_threshold,
                 consensus_enabled, consensus_provider, consensus_model,
                 summary_enabled, summary_provider, summary_model,
                 retrieve_k, rerank_pool, show_n,

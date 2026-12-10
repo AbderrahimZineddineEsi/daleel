@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08  
 **Project:** Daleel Multi-Scholar Islamic Fatwa Search Engine (`laya-multilingual`, 322M relevance judge)  
-**Experiment Hub (Hugging Face):** `ZenoAbderrahim/daleel-laya-v2-experiments` *(currently private; winning `M6` checkpoint to be promoted to `ZenoAbderrahim/laya-multilingual-fatwa-relevance`)*  
+**Experiment Hub (Hugging Face):** `ZenoAbderrahim/daleel-laya-v2-experiments` *(currently private; winning `M6` checkpoint promoted to [`ZenoAbderrahim/laya-multilingual-fatwa-relevance`](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance), with `v1` archived at tag `v1`)*  
 **Winner:** **`M6_base_full_unbal`** *(Base `laya-multilingual` + Clean 3-Teacher 20k Unbalanced: GPT-4o Mini official + MiniMax-M3.1 repaired + DeepSeek V4.1)* — **`85.6%` accuracy / `0.828` Macro F1 / `0.9191` ROC-AUC** on the full 1,000-pair independent benchmark (**`+17.6` accuracy points** over production `M0`'s `68.0%`), **`95.7%` accuracy (`100%` hard-negative rejection)** on a brand-new unseen YouTube sheikh, and **`84.9%` / `0.830` Macro F1 (`83.4%` recall, `85.5%` specificity)** at operating cutoff `p = 0.30`.
 
 ---
@@ -169,4 +169,4 @@ To choose the production winner with **zero teacher bias** (independent of GPT-4
 2. **Clean 3-Teacher 20k beat every single teacher (`M6 > M3/M4 > M7/M8`):** Blending high-recall MiniMax-M3.1 (7,034 repaired rows) + clean GPT-4o Mini `official` (2,996 rows) + strict DeepSeek V4.1 with YouTube (10,000 rows) produced the strongest generalization across all domains.
 3. **Unbalanced beat Balanced on ranking quality across all 4 pairs (`M2>M1`, `M4>M3`, `M6>M5`, `M8>M7`):** Keeping all hard negatives improved ROC-AUC, PR-AUC, and Brier calibration everywhere; threshold tuning (`p = 0.30–0.35`) recovers full recall without sacrificing precision.
 4. **YouTube ASR training generalized to a never-before-seen YouTube sheikh and colloquial Arabic:** On unseen Sheikh Al-Anazi (`C3`), models trained with DeepSeek's 2,840 YouTube pairs scored **`95.7–96.7%` overall and `96–100%` on conversational Arabic** (while `M0` collapsed to `50.0%` and written-only MiniMax dropped to `30–73%`). This also solved the Slice B mystery: the older first-500 Fawzan ASR noise — not conversational phrasing — caused lower raw `@0.50` probabilities on Slice B (where `M6` still achieved `0.955` AUC and `52/60` at `p = 0.15` with only `3/165` FP).
-5. **Production recommendation:** Promote **`M6_base_full_unbal`** to `ZenoAbderrahim/laya-multilingual-fatwa-relevance`, and set Daleel's relevance cutoff to **`p = 0.30`–`0.35`** (or keep `p = 0.50` if maximum precision is preferred).
+5. **Production deployment:** Promoted **`M6_base_full_unbal`** to `ZenoAbderrahim/laya-multilingual-fatwa-relevance` (preserving v1 at tag `v1`) and wired Daleel's default cutoff to **`p = 0.30`** (`DEFAULT_LAYA_THRESHOLD = 0.30` in `app.py`, user-adjustable in Settings up to `0.50`+ if maximum precision is preferred).
