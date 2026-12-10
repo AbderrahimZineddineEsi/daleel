@@ -1,0 +1,380 @@
+8.1s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.1s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.1s 3 0.00s - to python to disable frozen modules.
+8.1s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.7s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.7s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.7s 7 0.00s - to python to disable frozen modules.
+8.7s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+9.8s 9 Commit pair : pair2
+9.8s 10 Runs queued : ['M3_base_ds_bal', 'M4_base_ds_unbal']
+9.8s 11 - M3_base_ds_bal: Base Laya + DeepSeek 10k Balanced | start=convaiinnovations/laya-multilingual | ep=4 | lr=2e-05/0.0001
+9.8s 12 - M4_base_ds_unbal: Base Laya + DeepSeek 10k Unbalanced | start=convaiinnovations/laya-multilingual | ep=4 | lr=2e-05/0.0001
+9.8s 13 Sun Dec  6 07:39:15 2026
+9.8s 14 +-----------------------------------------------------------------------------------------+
+9.8s 15 | NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
+9.8s 16 +-----------------------------------------+------------------------+----------------------+
+9.8s 17 | GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+9.8s 18 | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+9.8s 19 |                                         |                        |               MIG M. |
+9.8s 20 |=========================================+========================+======================|
+9.9s 21 |   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+9.9s 22 | N/A   58C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+9.9s 23 |                                         |                        |                  N/A |
+9.9s 24 +-----------------------------------------+------------------------+----------------------+
+9.9s 25 |   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+9.9s 26 | N/A   55C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+9.9s 27 |                                         |                        |                  N/A |
+9.9s 28 +-----------------------------------------+------------------------+----------------------+
+9.9s 29 
+9.9s 30 +-----------------------------------------------------------------------------------------+
+9.9s 31 | Processes:                                                                              |
+9.9s 32 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+9.9s 33 |        ID   ID                                                               Usage      |
+9.9s 34 |=========================================================================================|
+9.9s 35 |  No running processes found                                                             |
+9.9s 36 +-----------------------------------------------------------------------------------------+
+10.0s 37 Sun Dec  6 07:39:15 2026
+10.0s 38 +-----------------------------------------------------------------------------------------+
+10.0s 39 | NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
+10.0s 40 +-----------------------------------------+------------------------+----------------------+
+10.0s 41 | GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+10.0s 42 | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+10.0s 43 |                                         |                        |               MIG M. |
+10.0s 44 |=========================================+========================+======================|
+10.0s 45 |   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+10.0s 46 | N/A   58C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+10.0s 47 |                                         |                        |                  N/A |
+10.0s 48 +-----------------------------------------+------------------------+----------------------+
+10.0s 49 |   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+10.0s 50 | N/A   55C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+10.0s 51 |                                         |                        |                  N/A |
+10.0s 52 +-----------------------------------------+------------------------+----------------------+
+10.0s 53 
+10.0s 54 +-----------------------------------------------------------------------------------------+
+10.0s 55 | Processes:                                                                              |
+10.0s 56 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+10.0s 57 |        ID   ID                                                               Usage      |
+10.0s 58 |=========================================================================================|
+10.0s 59 |  No running processes found                                                             |
+10.0s 60 +-----------------------------------------------------------------------------------------+
+32.7s 61 PyTorch      : 2.11.0+cu130 | CUDA: True | GPUs: 2
+32.7s 62 GPU 0      : Tesla T4 (14.6 GB)
+32.7s 63 GPU 1      : Tesla T4 (14.6 GB)
+32.7s 64 Laya         : 0.5.12 | Transformers: 5.20.2
+32.9s 65 Loaded HF_TOKEN from Kaggle Secrets.
+33.4s 66 HF ready     : https://huggingface.co/ZenoAbderrahim/daleel-laya-v2-experiments (private=True)
+33.4s 67 Using extracted bundle dir: /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels
+33.8s 68 No files have been modified since last commit. Skipping to prevent empty commit.
+33.8s 69 
+33.8s 70 No files have been modified since last commit. Skipping to prevent empty commit.
+33.9s 71 
+33.9s 72 Bundle manifest:
+33.9s 73 ds_bal_train      :  6730 rows | 1499 qs | pos=3365 (50.0%) | yt=1596
+33.9s 74 ds_bal_val        :   712 rows |  168 qs | pos= 356 (50.0%) | yt= 166
+33.9s 75 ds_unbal_train    :  8994 rows | 1499 qs | pos=3365 (37.4%) | yt=2561
+33.9s 76 ds_unbal_val      :  1006 rows |  168 qs | pos= 356 (35.4%) | yt= 279
+33.9s 77 full_bal_train    : 11424 rows | 2342 qs | pos=5712 (50.0%) | yt=1596
+33.9s 78 full_bal_val      :  1222 rows |  260 qs | pos= 611 (50.0%) | yt= 166
+33.9s 79 full_unbal_train  : 17987 rows | 2347 qs | pos=5712 (31.8%) | yt=2561
+33.9s 80 full_unbal_val    :  2043 rows |  262 qs | pos= 611 (29.9%) | yt= 279
+33.9s 81 eval_100          :   100 rows |    8 qs | pos=  49 (49.0%) | yt=   0
+33.9s 82 Synced data_manifest.json to HF.
+33.9s 83 Wrote /kaggle/working/train_ddp.py (15,322 bytes)
+36.6s 84 
+36.6s 85 ==========================================================================================
+36.6s 86 RUN: M3_base_ds_bal — Base Laya + DeepSeek 10k Balanced
+36.6s 87 ==========================================================================================
+36.6s 88 Downloading start model snapshot: convaiinnovations/laya-multilingual ...
+42.3s 89 Launching: torchrun --standalone --nproc_per_node=2 /kaggle/working/train_ddp.py /root/.cache/huggingface/hub/models--convaiinnovations--laya-multilingual/snapshots/d271d5625fc09acfb6e28398584275fdbec9134f /kaggle/working/runs/M3_base_ds_bal --train /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/ds_bal_train.jsonl --val /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/ds_bal_val.jsonl --name M3_base_ds_bal --epochs 4 --micro-batch 8 --grad-accum 4 --lr-encoder 2e-05 --lr-head 0.0001 --max-len 1024 --head-max-len 256 --cfg-extra {"experiment_id": "M3_base_ds_bal", "start_model": "convaiinnovations/laya-multilingual", "train_file": "ds_bal_train.jsonl", "val_file": "ds_bal_val.jsonl"} --pick-best
+43.8s 90 W1206 07:39:49.827000 102 torch/distributed/run.py:851]
+43.8s 91 W1206 07:39:49.827000 102 torch/distributed/run.py:851] *****************************************
+43.8s 92 W1206 07:39:49.827000 102 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+43.8s 93 W1206 07:39:49.827000 102 torch/distributed/run.py:851] *****************************************
+44.0s 94 W1206 07:39:49.827000 102 torch/distributed/run.py:851]
+44.0s 95 W1206 07:39:49.827000 102 torch/distributed/run.py:851] *****************************************
+44.0s 96 W1206 07:39:49.827000 102 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+44.0s 97 W1206 07:39:49.827000 102 torch/distributed/run.py:851] *****************************************
+44.0s 98 
+44.0s 99 W1206 07:39:49.827000 102 torch/distributed/run.py:851]
+44.0s 100 W1206 07:39:49.827000 102 torch/distributed/run.py:851] *****************************************
+44.0s 101 W1206 07:39:49.827000 102 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+44.0s 102 W1206 07:39:49.827000 102 torch/distributed/run.py:851] *****************************************
+74.4s 103 [M3_base_ds_bal] train=6730 (3365/rank) | val=712 | epochs=4 | updates=424 | lr=2.0e-05/1.0e-04 | skipped={}/{}
+74.6s 104 [M3_base_ds_bal] train=6730 (3365/rank) | val=712 | epochs=4 | updates=424 | lr=2.0e-05/1.0e-04 | skipped={}/{}
+140.5s 105 [before] loss=0.7689 acc=0.5660 mf1=0.5656 rec=0.5337 spec=0.5983 auc=0.6013
+140.5s 106 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+140.5s 107 return func(*args, **kwargs)
+140.8s 108 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+140.8s 109 return func(*args, **kwargs)
+140.8s 110 
+140.8s 111 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+140.8s 112 return func(*args, **kwargs)
+140.8s 113 [before] loss=0.7689 acc=0.5660 mf1=0.5656 rec=0.5337 spec=0.5983 auc=0.6013
+140.9s 114 [rank0]:[W1206 07:41:26.245448780 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+141.1s 115 [rank0]:[W1206 07:41:26.245448780 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+141.1s 116 
+141.1s 117 [rank0]:[W1206 07:41:26.245448780 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+141.1s 118 [rank1]:[W1206 07:41:27.459279775 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+141.3s 119 [rank1]:[W1206 07:41:27.459279775 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+141.3s 120 
+141.3s 121 [rank1]:[W1206 07:41:27.459279775 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+145.1s 122 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+145.1s 123 scheduler.step()
+145.1s 124 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+145.1s 125 scheduler.step()
+145.3s 126 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+145.3s 127 scheduler.step()
+145.3s 128 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+145.3s 129 scheduler.step()
+145.3s 130 
+145.3s 131 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+145.3s 132 scheduler.step()
+145.3s 133 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+145.3s 134 scheduler.step()
+257.9s 135 Epoch 1/4 | Step 100/421 | Loss 0.5176 | LR 1.98e-05
+258.1s 136 Epoch 1/4 | Step 100/421 | Loss 0.5176 | LR 1.98e-05
+372.7s 137 Epoch 1/4 | Step 200/421 | Loss 0.1080 | LR 1.94e-05
+372.9s 138 Epoch 1/4 | Step 200/421 | Loss 0.1080 | LR 1.94e-05
+496.3s 139 Epoch 1/4 | Step 300/421 | Loss 0.7061 | LR 1.86e-05
+496.5s 140 Epoch 1/4 | Step 300/421 | Loss 0.7061 | LR 1.86e-05
+615.5s 141 Epoch 1/4 | Step 400/421 | Loss 0.8297 | LR 1.75e-05
+615.7s 142 Epoch 1/4 | Step 400/421 | Loss 0.8297 | LR 1.75e-05
+707.3s 143 === Epoch 1/4 (633s) | tr_loss=0.4474 | val loss=0.5394 acc=0.7879 mf1=0.7879 rec=0.7725 spec=0.8034 auc=0.8576 | YT rec=0.855 mf1=0.868 ===
+707.5s 144 === Epoch 1/4 (633s) | tr_loss=0.4474 | val loss=0.5394 acc=0.7879 mf1=0.7879 rec=0.7725 spec=0.8034 auc=0.8576 | YT rec=0.855 mf1=0.868 ===
+709.1s 145 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+709.1s 146 return func(*args, **kwargs)
+709.3s 147 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+709.3s 148 return func(*args, **kwargs)
+709.3s 149 
+709.3s 150 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+709.3s 151 return func(*args, **kwargs)
+824.6s 152 Epoch 2/4 | Step 100/421 | Loss 0.7872 | LR 1.59e-05
+824.8s 153 Epoch 2/4 | Step 100/421 | Loss 0.7872 | LR 1.59e-05
+943.0s 154 Epoch 2/4 | Step 200/421 | Loss 0.0724 | LR 1.43e-05
+943.2s 155 Epoch 2/4 | Step 200/421 | Loss 0.0724 | LR 1.43e-05
+1062.9s 156 Epoch 2/4 | Step 300/421 | Loss -0.0334 | LR 1.27e-05
+1063.1s 157 Epoch 2/4 | Step 300/421 | Loss -0.0334 | LR 1.27e-05
+1182.0s 158 Epoch 2/4 | Step 400/421 | Loss 0.5144 | LR 1.09e-05
+1182.2s 159 Epoch 2/4 | Step 400/421 | Loss 0.5144 | LR 1.09e-05
+1276.0s 160 === Epoch 2/4 (1202s) | tr_loss=0.3334 | val loss=0.6001 acc=0.7683 mf1=0.7682 rec=0.7753 spec=0.7612 auc=0.8572 | YT rec=0.879 mf1=0.855 ===
+1276.0s 161 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+1276.0s 162 return func(*args, **kwargs)
+1276.2s 163 === Epoch 2/4 (1202s) | tr_loss=0.3334 | val loss=0.6001 acc=0.7683 mf1=0.7682 rec=0.7753 spec=0.7612 auc=0.8572 | YT rec=0.879 mf1=0.855 ===
+1276.2s 164 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+1276.2s 165 return func(*args, **kwargs)
+1276.2s 166 
+1276.2s 167 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+1276.2s 168 return func(*args, **kwargs)
+1393.8s 169 Epoch 3/4 | Step 100/421 | Loss 0.4010 | LR 8.75e-06
+1394.0s 170 Epoch 3/4 | Step 100/421 | Loss 0.4010 | LR 8.75e-06
+1511.8s 171 Epoch 3/4 | Step 200/421 | Loss -0.4205 | LR 7.06e-06
+1512.0s 172 Epoch 3/4 | Step 200/421 | Loss -0.4205 | LR 7.06e-06
+1632.2s 173 Epoch 3/4 | Step 300/421 | Loss 0.1084 | LR 5.49e-06
+1632.5s 174 Epoch 3/4 | Step 300/421 | Loss 0.1084 | LR 5.49e-06
+1750.4s 175 Epoch 3/4 | Step 400/421 | Loss 0.5681 | LR 4.09e-06
+1750.6s 176 Epoch 3/4 | Step 400/421 | Loss 0.5681 | LR 4.09e-06
+1844.5s 177 === Epoch 3/4 (1770s) | tr_loss=0.1949 | val loss=0.6365 acc=0.7795 mf1=0.7795 rec=0.7809 spec=0.7781 auc=0.8498 | YT rec=0.868 mf1=0.879 ===
+1844.5s 178 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+1844.5s 179 return func(*args, **kwargs)
+1844.7s 180 === Epoch 3/4 (1770s) | tr_loss=0.1949 | val loss=0.6365 acc=0.7795 mf1=0.7795 rec=0.7809 spec=0.7781 auc=0.8498 | YT rec=0.868 mf1=0.879 ===
+1844.7s 181 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+1844.7s 182 return func(*args, **kwargs)
+1844.7s 183 
+1844.7s 184 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+1844.7s 185 return func(*args, **kwargs)
+1962.8s 186 Epoch 4/4 | Step 100/421 | Loss 0.1616 | LR 2.66e-06
+1963.0s 187 Epoch 4/4 | Step 100/421 | Loss 0.1616 | LR 2.66e-06
+2084.5s 188 Epoch 4/4 | Step 200/421 | Loss 0.3337 | LR 1.81e-06
+2084.7s 189 Epoch 4/4 | Step 200/421 | Loss 0.3337 | LR 1.81e-06
+2201.0s 190 Epoch 4/4 | Step 300/421 | Loss 0.0492 | LR 1.25e-06
+2201.2s 191 Epoch 4/4 | Step 300/421 | Loss 0.0492 | LR 1.25e-06
+2317.6s 192 Epoch 4/4 | Step 400/421 | Loss 0.1995 | LR 1.01e-06
+2317.9s 193 Epoch 4/4 | Step 400/421 | Loss 0.1995 | LR 1.01e-06
+2411.3s 194 === Epoch 4/4 (2337s) | tr_loss=0.1809 | val loss=0.6412 acc=0.7739 mf1=0.7739 rec=0.7781 spec=0.7697 auc=0.8516 | YT rec=0.868 mf1=0.868 ===
+2411.3s 195 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+2411.3s 196 return func(*args, **kwargs)
+2411.3s 197 
+2411.3s 198 Restoring best validation checkpoint from epoch 1 (macro_f1=0.7879)...
+2411.5s 199 === Epoch 4/4 (2337s) | tr_loss=0.1809 | val loss=0.6412 acc=0.7739 mf1=0.7739 rec=0.7781 spec=0.7697 auc=0.8516 | YT rec=0.868 mf1=0.868 ===
+2411.5s 200 
+2411.5s 201 Restoring best validation checkpoint from epoch 1 (macro_f1=0.7879)...
+2411.5s 202 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+2411.5s 203 return func(*args, **kwargs)
+2411.5s 204 
+2411.5s 205 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+2411.5s 206 return func(*args, **kwargs)
+2411.8s 207 
+2411.8s 208 Fitting post-training temperature calibration on held-out val...
+2412.0s 209 
+2412.0s 210 Fitting post-training temperature calibration on held-out val...
+2481.1s 211 Fitted temperatures: [1.457, 1.0, 1.0]
+2481.3s 212 Fitted temperatures: [1.457, 1.0, 1.0]
+2482.1s 213 Saved calibrated checkpoint + train_log.json -> /kaggle/working/runs/M3_base_ds_bal (2407.7s)
+2482.3s 214 Saved calibrated checkpoint + train_log.json -> /kaggle/working/runs/M3_base_ds_bal (2407.7s)
+2487.2s 215 
+2487.2s 216 Training finished in 40.7 min. Running post-training evaluation...
+2519.3s 217 [M3_base_ds_bal] VAL: acc=78.6% mf1=0.786 pos_rec=77.2% neg_spec=80.1% auc=0.8576
+2519.3s 218 VAL (YouTube): acc=86.1% pos_rec=85.5% neg_spec=86.8% mf1=0.861
+2519.3s 219 EVAL_100: acc=79.0% mf1=0.782 TP=30 TN=49 FP=2 FN=19 auc=0.9156
+2519.3s 220 
+2519.3s 221 Uploading runs/M3_base_ds_bal -> https://huggingface.co/ZenoAbderrahim/daleel-laya-v2-experiments ...
+2532.8s 222 Uploaded runs/M3_base_ds_bal and updated HF leaderboard!
+2532.8s 223 Cleaned local heavy weights for M3_base_ds_bal (safely stored on HF).
+2532.8s 224 
+2532.9s 225 ==========================================================================================
+2532.9s 226 RUN: M4_base_ds_unbal — Base Laya + DeepSeek 10k Unbalanced
+2532.9s 227 ==========================================================================================
+2532.9s 228 Launching: torchrun --standalone --nproc_per_node=2 /kaggle/working/train_ddp.py /root/.cache/huggingface/hub/models--convaiinnovations--laya-multilingual/snapshots/d271d5625fc09acfb6e28398584275fdbec9134f /kaggle/working/runs/M4_base_ds_unbal --train /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/ds_unbal_train.jsonl --val /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/ds_unbal_val.jsonl --name M4_base_ds_unbal --epochs 4 --micro-batch 8 --grad-accum 4 --lr-encoder 2e-05 --lr-head 0.0001 --max-len 1024 --head-max-len 256 --cfg-extra {"experiment_id": "M4_base_ds_unbal", "start_model": "convaiinnovations/laya-multilingual", "train_file": "ds_unbal_train.jsonl", "val_file": "ds_unbal_val.jsonl"} --pick-best
+2534.4s 229 W1206 08:21:20.400000 179 torch/distributed/run.py:851]
+2534.4s 230 W1206 08:21:20.400000 179 torch/distributed/run.py:851] *****************************************
+2534.4s 231 W1206 08:21:20.400000 179 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+2534.4s 232 W1206 08:21:20.400000 179 torch/distributed/run.py:851] *****************************************
+2534.6s 233 W1206 08:21:20.400000 179 torch/distributed/run.py:851]
+2534.6s 234 W1206 08:21:20.400000 179 torch/distributed/run.py:851] *****************************************
+2534.6s 235 W1206 08:21:20.400000 179 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+2534.6s 236 W1206 08:21:20.400000 179 torch/distributed/run.py:851] *****************************************
+2534.6s 237 
+2534.6s 238 W1206 08:21:20.400000 179 torch/distributed/run.py:851]
+2534.6s 239 W1206 08:21:20.400000 179 torch/distributed/run.py:851] *****************************************
+2534.6s 240 W1206 08:21:20.400000 179 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+2534.6s 241 W1206 08:21:20.400000 179 torch/distributed/run.py:851] *****************************************
+2560.3s 242 [M4_base_ds_unbal] train=8994 (4497/rank) | val=1006 | epochs=4 | updates=564 | lr=2.0e-05/1.0e-04 | skipped={}/{}
+2560.5s 243 [M4_base_ds_unbal] train=8994 (4497/rank) | val=1006 | epochs=4 | updates=564 | lr=2.0e-05/1.0e-04 | skipped={}/{}
+2654.7s 244 [before] loss=0.7123 acc=0.6153 mf1=0.5923 rec=0.5337 spec=0.6600 auc=0.6344
+2654.7s 245 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+2654.7s 246 return func(*args, **kwargs)
+2654.9s 247 [before] loss=0.7123 acc=0.6153 mf1=0.5923 rec=0.5337 spec=0.6600 auc=0.6344
+2654.9s 248 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+2654.9s 249 return func(*args, **kwargs)
+2654.9s 250 
+2654.9s 251 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+2654.9s 252 return func(*args, **kwargs)
+2655.0s 253 [rank0]:[W1206 08:23:20.294950515 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2655.2s 254 [rank0]:[W1206 08:23:20.294950515 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2655.2s 255 
+2655.2s 256 [rank0]:[W1206 08:23:20.294950515 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2655.2s 257 [rank1]:[W1206 08:23:21.560142204 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2655.4s 258 [rank1]:[W1206 08:23:21.560142204 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2655.4s 259 
+2655.4s 260 [rank1]:[W1206 08:23:21.560142204 reducer.cpp:1502] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2658.3s 261 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+2658.3s 262 scheduler.step()
+2658.3s 263 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+2658.3s 264 scheduler.step()
+2658.5s 265 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+2658.5s 266 scheduler.step()
+2658.5s 267 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+2658.5s 268 scheduler.step()
+2658.5s 269 
+2658.5s 270 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+2658.5s 271 scheduler.step()
+2658.5s 272 /kaggle/working/train_ddp.py:272: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+2658.5s 273 scheduler.step()
+2765.0s 274 Epoch 1/4 | Step 100/563 | Loss 0.4381 | LR 1.99e-05
+2765.2s 275 Epoch 1/4 | Step 100/563 | Loss 0.4381 | LR 1.99e-05
+2882.5s 276 Epoch 1/4 | Step 200/563 | Loss 0.6724 | LR 1.96e-05
+2882.7s 277 Epoch 1/4 | Step 200/563 | Loss 0.6724 | LR 1.96e-05
+2989.8s 278 Epoch 1/4 | Step 300/563 | Loss 0.4717 | LR 1.92e-05
+2990.1s 279 Epoch 1/4 | Step 300/563 | Loss 0.4717 | LR 1.92e-05
+3105.8s 280 Epoch 1/4 | Step 400/563 | Loss 0.2555 | LR 1.86e-05
+3106.0s 281 Epoch 1/4 | Step 400/563 | Loss 0.2555 | LR 1.86e-05
+3220.5s 282 Epoch 1/4 | Step 500/563 | Loss 0.8034 | LR 1.78e-05
+3220.7s 283 Epoch 1/4 | Step 500/563 | Loss 0.8034 | LR 1.78e-05
+3384.8s 284 === Epoch 1/4 (825s) | tr_loss=0.3946 | val loss=0.4624 acc=0.8469 mf1=0.8333 rec=0.7921 spec=0.8769 auc=0.9091 | YT rec=0.855 mf1=0.901 ===
+3385.0s 285 === Epoch 1/4 (825s) | tr_loss=0.3946 | val loss=0.4624 acc=0.8469 mf1=0.8333 rec=0.7921 spec=0.8769 auc=0.9091 | YT rec=0.855 mf1=0.901 ===
+3386.7s 286 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+3386.7s 287 return func(*args, **kwargs)
+3386.9s 288 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+3386.9s 289 return func(*args, **kwargs)
+3386.9s 290 
+3386.9s 291 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+3386.9s 292 return func(*args, **kwargs)
+3500.5s 293 Epoch 2/4 | Step 100/563 | Loss 0.6241 | LR 1.62e-05
+3500.7s 294 Epoch 2/4 | Step 100/563 | Loss 0.6241 | LR 1.62e-05
+3613.8s 295 Epoch 2/4 | Step 200/563 | Loss -0.2531 | LR 1.51e-05
+3614.0s 296 Epoch 2/4 | Step 200/563 | Loss -0.2531 | LR 1.51e-05
+3725.2s 297 Epoch 2/4 | Step 300/563 | Loss 0.4185 | LR 1.39e-05
+3725.4s 298 Epoch 2/4 | Step 300/563 | Loss 0.4185 | LR 1.39e-05
+3833.6s 299 Epoch 2/4 | Step 400/563 | Loss 0.4245 | LR 1.27e-05
+3833.8s 300 Epoch 2/4 | Step 400/563 | Loss 0.4245 | LR 1.27e-05
+3948.9s 301 Epoch 2/4 | Step 500/563 | Loss 0.4534 | LR 1.13e-05
+3949.1s 302 Epoch 2/4 | Step 500/563 | Loss 0.4534 | LR 1.13e-05
+4116.2s 303 === Epoch 2/4 (1556s) | tr_loss=0.2177 | val loss=0.4953 acc=0.8270 mf1=0.8111 rec=0.7584 spec=0.8646 auc=0.9082 | YT rec=0.831 mf1=0.876 ===
+4116.2s 304 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+4116.2s 305 return func(*args, **kwargs)
+4116.4s 306 === Epoch 2/4 (1556s) | tr_loss=0.2177 | val loss=0.4953 acc=0.8270 mf1=0.8111 rec=0.7584 spec=0.8646 auc=0.9082 | YT rec=0.831 mf1=0.876 ===
+4116.4s 307 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+4116.4s 308 return func(*args, **kwargs)
+4116.4s 309 
+4116.4s 310 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+4116.4s 311 return func(*args, **kwargs)
+4231.0s 312 Epoch 3/4 | Step 100/563 | Loss 0.0398 | LR 9.18e-06
+4231.2s 313 Epoch 3/4 | Step 100/563 | Loss 0.0398 | LR 9.18e-06
+4342.7s 314 Epoch 3/4 | Step 200/563 | Loss -0.0403 | LR 7.89e-06
+4342.9s 315 Epoch 3/4 | Step 200/563 | Loss -0.0403 | LR 7.89e-06
+4454.4s 316 Epoch 3/4 | Step 300/563 | Loss 0.3538 | LR 6.65e-06
+4454.6s 317 Epoch 3/4 | Step 300/563 | Loss 0.3538 | LR 6.65e-06
+4569.7s 318 Epoch 3/4 | Step 400/563 | Loss 0.1410 | LR 5.48e-06
+4569.9s 319 Epoch 3/4 | Step 400/563 | Loss 0.1410 | LR 5.48e-06
+4684.8s 320 Epoch 3/4 | Step 500/563 | Loss 0.3426 | LR 4.41e-06
+4685.0s 321 Epoch 3/4 | Step 500/563 | Loss 0.3426 | LR 4.41e-06
+4851.8s 322 === Epoch 3/4 (2292s) | tr_loss=0.1334 | val loss=0.5163 acc=0.8280 mf1=0.8121 rec=0.7584 spec=0.8662 auc=0.9066 | YT rec=0.855 mf1=0.897 ===
+4851.8s 323 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+4851.8s 324 return func(*args, **kwargs)
+4852.0s 325 === Epoch 3/4 (2292s) | tr_loss=0.1334 | val loss=0.5163 acc=0.8280 mf1=0.8121 rec=0.7584 spec=0.8662 auc=0.9066 | YT rec=0.855 mf1=0.897 ===
+4852.0s 326 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+4852.0s 327 return func(*args, **kwargs)
+4852.0s 328 
+4852.0s 329 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+4852.0s 330 return func(*args, **kwargs)
+4964.7s 331 Epoch 4/4 | Step 100/563 | Loss 0.1379 | LR 2.92e-06
+4965.0s 332 Epoch 4/4 | Step 100/563 | Loss 0.1379 | LR 2.92e-06
+5077.8s 333 Epoch 4/4 | Step 200/563 | Loss 0.3527 | LR 2.19e-06
+5078.0s 334 Epoch 4/4 | Step 200/563 | Loss 0.3527 | LR 2.19e-06
+5186.5s 335 Epoch 4/4 | Step 300/563 | Loss 0.1380 | LR 1.63e-06
+5186.7s 336 Epoch 4/4 | Step 300/563 | Loss 0.1380 | LR 1.63e-06
+5305.4s 337 Epoch 4/4 | Step 400/563 | Loss 0.5652 | LR 1.25e-06
+5305.6s 338 Epoch 4/4 | Step 400/563 | Loss 0.5652 | LR 1.25e-06
+5418.0s 339 Epoch 4/4 | Step 500/563 | Loss -0.1539 | LR 1.04e-06
+5418.2s 340 Epoch 4/4 | Step 500/563 | Loss -0.1539 | LR 1.04e-06
+5584.0s 341 === Epoch 4/4 (3024s) | tr_loss=0.1531 | val loss=0.5090 acc=0.8320 mf1=0.8150 rec=0.7472 spec=0.8785 auc=0.909 | YT rec=0.868 mf1=0.894 ===
+5584.0s 342 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+5584.0s 343 return func(*args, **kwargs)
+5584.1s 344 
+5584.1s 345 Restoring best validation checkpoint from epoch 1 (macro_f1=0.8333)...
+5584.2s 346 === Epoch 4/4 (3024s) | tr_loss=0.1531 | val loss=0.5090 acc=0.8320 mf1=0.8150 rec=0.7472 spec=0.8785 auc=0.909 | YT rec=0.868 mf1=0.894 ===
+5584.2s 347 
+5584.2s 348 Restoring best validation checkpoint from epoch 1 (macro_f1=0.8333)...
+5584.2s 349 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+5584.2s 350 return func(*args, **kwargs)
+5584.2s 351 
+5584.2s 352 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+5584.2s 353 return func(*args, **kwargs)
+5584.5s 354 
+5584.5s 355 Fitting post-training temperature calibration on held-out val...
+5584.7s 356 
+5584.7s 357 Fitting post-training temperature calibration on held-out val...
+5680.6s 358 Fitted temperatures: [1.359, 1.0, 1.0]
+5680.8s 359 Fitted temperatures: [1.359, 1.0, 1.0]
+5681.7s 360 Saved calibrated checkpoint + train_log.json -> /kaggle/working/runs/M4_base_ds_unbal (3121.4s)
+5681.9s 361 Saved calibrated checkpoint + train_log.json -> /kaggle/working/runs/M4_base_ds_unbal (3121.4s)
+5686.2s 362 
+5686.2s 363 Training finished in 52.5 min. Running post-training evaluation...
+5722.6s 364 [M4_base_ds_unbal] VAL: acc=84.7% mf1=0.833 pos_rec=79.2% neg_spec=87.7% auc=0.9091
+5722.6s 365 VAL (YouTube): acc=91.8% pos_rec=85.5% neg_spec=94.4% mf1=0.901
+5722.6s 366 EVAL_100: acc=76.0% mf1=0.748 TP=27 TN=49 FP=2 FN=22 auc=0.9298
+5722.6s 367 
+5722.6s 368 Uploading runs/M4_base_ds_unbal -> https://huggingface.co/ZenoAbderrahim/daleel-laya-v2-experiments ...
+5731.7s 369 Uploaded runs/M4_base_ds_unbal and updated HF leaderboard!
+5731.7s 370 Cleaned local heavy weights for M4_base_ds_unbal (safely stored on HF).
+5731.8s 371 
+5731.8s 372 All artifacts organized at: https://huggingface.co/ZenoAbderrahim/daleel-laya-v2-experiments
+5736.5s 373 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+5736.5s 374 cells[i][c] = re.sub('\\\\\|', '|', cell)
+5736.7s 375 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+5736.7s 376 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+5737.5s 377 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+5737.6s 378 [NbConvertApp] Writing 137002 bytes to __notebook__.ipynb
+5740.1s 379 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+5740.7s 380 [NbConvertApp] Writing 496246 bytes to __results__.html

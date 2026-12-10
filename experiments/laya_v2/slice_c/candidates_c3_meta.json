@@ -1,0 +1,12 @@
+{
+  "total_pairs": 300,
+  "unique_questions": 60,
+  "by_style": {
+    "msa": 200,
+    "conversational": 100
+  },
+  "by_scholar": {
+    "Aziz Farhan Al-Anazi (YouTube)": 300
+  },
+  "elapsed_s": 93.5
+}

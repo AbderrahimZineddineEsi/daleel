@@ -1,0 +1,483 @@
+7.1s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.1s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.1s 3 0.00s - to python to disable frozen modules.
+7.1s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+7.7s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.7s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.7s 7 0.00s - to python to disable frozen modules.
+7.7s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.8s 9 Commit pair : pair4
+8.8s 10 Runs queued : ['M7_base_mm_bal', 'M8_base_mm_unbal']
+8.8s 11 - M7_base_mm_bal: Base Laya + MiniMax-M3.1 7k (repaired written) Balanced | start=convaiinnovations/laya-multilingual | ep=3 | lr=1.5e-05/8e-05
+8.8s 12 - M8_base_mm_unbal: Base Laya + MiniMax-M3.1 7k (repaired written) Unbalanced | start=convaiinnovations/laya-multilingual | ep=3 | lr=1.5e-05/8e-05
+8.8s 13 Sun Dec  6 19:01:16 2026
+8.8s 14 +-----------------------------------------------------------------------------------------+
+8.8s 15 | NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
+8.8s 16 +-----------------------------------------+------------------------+----------------------+
+8.8s 17 | GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+8.8s 18 | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+8.8s 19 |                                         |                        |               MIG M. |
+8.8s 20 |=========================================+========================+======================|
+8.9s 21 |   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+8.9s 22 | N/A   52C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+8.9s 23 |                                         |                        |                  N/A |
+8.9s 24 +-----------------------------------------+------------------------+----------------------+
+8.9s 25 |   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+8.9s 26 | N/A   55C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+8.9s 27 |                                         |                        |                  N/A |
+8.9s 28 +-----------------------------------------+------------------------+----------------------+
+8.9s 29 
+8.9s 30 +-----------------------------------------------------------------------------------------+
+8.9s 31 | Processes:                                                                              |
+8.9s 32 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+8.9s 33 |        ID   ID                                                               Usage      |
+8.9s 34 |=========================================================================================|
+8.9s 35 |  No running processes found                                                             |
+8.9s 36 +-----------------------------------------------------------------------------------------+
+9.0s 37 Sun Dec  6 19:01:16 2026
+9.0s 38 +-----------------------------------------------------------------------------------------+
+9.0s 39 | NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
+9.0s 40 +-----------------------------------------+------------------------+----------------------+
+9.0s 41 | GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+9.0s 42 | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+9.0s 43 |                                         |                        |               MIG M. |
+9.0s 44 |=========================================+========================+======================|
+9.0s 45 |   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+9.0s 46 | N/A   52C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+9.0s 47 |                                         |                        |                  N/A |
+9.0s 48 +-----------------------------------------+------------------------+----------------------+
+9.0s 49 |   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+9.0s 50 | N/A   55C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+9.0s 51 |                                         |                        |                  N/A |
+9.0s 52 +-----------------------------------------+------------------------+----------------------+
+9.0s 53 
+9.0s 54 +-----------------------------------------------------------------------------------------+
+9.0s 55 | Processes:                                                                              |
+9.0s 56 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+9.0s 57 |        ID   ID                                                               Usage      |
+9.0s 58 |=========================================================================================|
+9.0s 59 |  No running processes found                                                             |
+9.0s 60 +-----------------------------------------------------------------------------------------+
+28.1s 61 PyTorch      : 2.11.0+cu130 | CUDA: True | GPUs: 2
+28.1s 62 GPU 0      : Tesla T4 (14.6 GB)
+28.1s 63 GPU 1      : Tesla T4 (14.6 GB)
+28.1s 64 Laya         : 0.5.12 | Transformers: 5.20.2
+28.3s 65 Loaded HF_TOKEN from Kaggle Secrets.
+28.4s 66 HF ready     : https://huggingface.co/ZenoAbderrahim/daleel-laya-v2-experiments (private=True)
+28.5s 67 Using extracted bundle dir: /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels
+28.5s 68 
+28.5s 69 Bundle manifest (version=v2_clean_3teacher):
+28.5s 70 ds_bal_train      :  6730 rows | 1499 qs | pos=3365 (50.0%) | yt=1596
+28.5s 71 ds_bal_val        :   712 rows |  168 qs | pos= 356 (50.0%) | yt= 166
+28.5s 72 ds_unbal_train    :  8994 rows | 1499 qs | pos=3365 (37.4%) | yt=2561
+28.5s 73 ds_unbal_val      :  1006 rows |  168 qs | pos= 356 (35.4%) | yt= 279
+28.5s 74 mm_bal_train      :  3226 rows |  602 qs | pos=1613 (50.0%) | yt=   0
+28.5s 75 mm_bal_val        :   376 rows |   68 qs | pos= 188 (50.0%) | yt=   0
+28.5s 76 mm_unbal_train    :  6349 rows |  623 qs | pos=1613 (25.4%) | yt=   0
+28.5s 77 mm_unbal_val      :   685 rows |   69 qs | pos= 188 (27.4%) | yt=   0
+28.5s 78 full_bal_train    : 12586 rows | 2346 qs | pos=6293 (50.0%) | yt=1596
+28.5s 79 full_bal_val      :  1412 rows |  262 qs | pos= 706 (50.0%) | yt= 166
+28.5s 80 full_unbal_train  : 18039 rows | 2347 qs | pos=6293 (34.9%) | yt=2561
+28.5s 81 full_unbal_val    :  1991 rows |  262 qs | pos= 706 (35.5%) | yt= 279
+28.5s 82 eval_100          :   100 rows |    8 qs | pos=  49 (49.0%) | yt=   0
+28.8s 83 Synced data_manifest.json to HF.
+28.8s 84 Wrote /kaggle/working/train_ddp.py (15,432 bytes)
+31.1s 85 
+31.1s 86 ==========================================================================================
+31.1s 87 RUN: M7_base_mm_bal — Base Laya + MiniMax-M3.1 7k (repaired written) Balanced
+31.1s 88 ==========================================================================================
+31.1s 89 Downloading start model snapshot: convaiinnovations/laya-multilingual ...
+37.2s 90 Launching: torchrun --standalone --nproc_per_node=2 /kaggle/working/train_ddp.py /root/.cache/huggingface/hub/models--convaiinnovations--laya-multilingual/snapshots/d271d5625fc09acfb6e28398584275fdbec9134f /kaggle/working/runs/M7_base_mm_bal --train /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/mm_bal_train.jsonl --val /kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/mm_bal_val.jsonl --name M7_base_mm_bal --epochs 3 --micro-batch 8 --grad-accum 4 --lr-encoder 1.5e-05 --lr-head 8e-05 --max-len 1024 --head-max-len 256 --cfg-extra {"experiment_id": "M7_base_mm_bal", "start_model": "convaiinnovations/laya-multilingual", "train_file": "mm_bal_train.jsonl", "val_file": "mm_bal_val.jsonl"} --pick-best
+38.8s 91 W1206 19:01:46.350000 104 torch/distributed/run.py:851]
+38.8s 92 W1206 19:01:46.350000 104 torch/distributed/run.py:851] *****************************************
+38.8s 93 W1206 19:01:46.350000 104 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+38.8s 94 W1206 19:01:46.350000 104 torch/distributed/run.py:851] *****************************************
+39.0s 95 W1206 19:01:46.350000 104 torch/distributed/run.py:851]
+39.0s 96 W1206 19:01:46.350000 104 torch/distributed/run.py:851] *****************************************
+39.0s 97 W1206 19:01:46.350000 104 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+39.0s 98 W1206 19:01:46.350000 104 torch/distributed/run.py:851] *****************************************
+39.0s 99 
+39.0s 100 W1206 19:01:46.350000 104 torch/distributed/run.py:851]
+39.0s 101 W1206 19:01:46.350000 104 torch/distributed/run.py:851] *****************************************
+39.0s 102 W1206 19:01:46.350000 104 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed.
+39.0s 103 W1206 19:01:46.350000 104 torch/distributed/run.py:851] *****************************************
+64.8s 104 [M7_base_mm_bal] train=3226 (1613/rank) | val=376 | epochs=3 | updates=153 | lr=1.5e-05/8.0e-05 | skipped={}/{}
+65.0s 105 [M7_base_mm_bal] train=3226 (1613/rank) | val=376 | epochs=3 | updates=153 | lr=1.5e-05/8.0e-05 | skipped={}/{}
+98.3s 106 [before] loss=0.7803 acc=0.6303 mf1=0.6189 rec=0.4574 spec=0.8032 auc=0.6617
+98.3s 107 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+98.3s 108 return func(*args, **kwargs)
+98.5s 109 [before] loss=0.7803 acc=0.6303 mf1=0.6189 rec=0.4574 spec=0.8032 auc=0.6617
+98.5s 110 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+98.5s 111 return func(*args, **kwargs)
+98.5s 112 
+98.5s 113 /usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+98.5s 114 return func(*args, **kwargs)
+99.5s 115 [rank0]: Traceback (most recent call last):
+99.5s 116 [rank0]:   File "/kaggle/working/train_ddp.py", line 366, in <module>
+99.5s 117 [rank0]:     main()
+99.5s 118 [rank0]:     ~~~~^^
+99.5s 119 [rank0]:   File "/kaggle/working/train_ddp.py", line 247, in main
+99.5s 120 [rank0]:     logits, _ = ddp_model(
+99.5s 121 [rank0]:                 ~~~~~~~~~^
+99.5s 122 [rank0]:         batch["input_ids"].to(device),
+99.5s 123 [rank0]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+99.5s 124 [rank0]:     ...<3 lines>...
+99.5s 125 [rank0]:         batch["qtype"].to(device),
+99.5s 126 [rank0]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+99.5s 127 [rank0]:     )
+99.5s 128 [rank0]:     ^
+99.5s 129 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+99.5s 130 [rank0]:     return self._call_impl(*args, **kwargs)
+99.5s 131 [rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+99.5s 132 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+99.5s 133 [rank0]:     return forward_call(*args, **kwargs)
+99.5s 134 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1695, in forward
+99.5s 135 [rank0]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+99.5s 136 [rank0]:                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+99.5s 137 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1584, in _pre_forward
+99.5s 138 [rank0]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+99.5s 139 [rank0]:                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+99.5s 140 [rank0]: RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one. This error indicates that your module has parameters that were not used in producing loss. You can enable unused parameter detection by passing the keyword argument `find_unused_parameters=True` to `torch.nn.parallel.DistributedDataParallel`, and by
+99.5s 141 [rank0]: making sure all `forward` function outputs participate in calculating loss.
+99.5s 142 [rank0]: If you already have done the above, then the distributed data parallel module wasn't able to locate the output tensors in the return value of your module's `forward` function. Please include the loss function and the structure of the return value of `forward` of your module when reporting this issue (e.g. list, dict, iterable).
+99.5s 143 [rank0]: Parameter indices which did not receive grad for rank 0: 165 166 167 168
+99.5s 144 [rank0]:  In addition, you can set the environment variable TORCH_DISTRIBUTED_DEBUG to either INFO or DETAIL to print out information about which particular parameters did not receive gradient on this rank as part of this error
+99.7s 145 [rank0]: Traceback (most recent call last):
+99.7s 146 [rank0]:   File "/kaggle/working/train_ddp.py", line 366, in <module>
+99.7s 147 [rank0]:     main()
+99.7s 148 [rank0]:     ~~~~^^
+99.7s 149 [rank0]:   File "/kaggle/working/train_ddp.py", line 247, in main
+99.7s 150 [rank0]:     logits, _ = ddp_model(
+99.7s 151 [rank0]:                 ~~~~~~~~~^
+99.7s 152 [rank0]:         batch["input_ids"].to(device),
+99.7s 153 [rank0]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+99.7s 154 [rank0]:     ...<3 lines>...
+99.7s 155 [rank0]:         batch["qtype"].to(device),
+99.7s 156 [rank0]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+99.7s 157 [rank0]:     )
+99.7s 158 [rank0]:     ^
+99.7s 159 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+99.7s 160 [rank0]:     return self._call_impl(*args, **kwargs)
+99.7s 161 [rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+99.7s 162 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+99.7s 163 [rank0]:     return forward_call(*args, **kwargs)
+99.7s 164 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1695, in forward
+99.7s 165 [rank0]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+99.7s 166 [rank0]:                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+99.7s 167 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1584, in _pre_forward
+99.7s 168 [rank0]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+99.7s 169 [rank0]:                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+99.7s 170 [rank0]: RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one. This error indicates that your module has parameters that were not used in producing loss. You can enable unused parameter detection by passing the keyword argument `find_unused_parameters=True` to `torch.nn.parallel.DistributedDataParallel`, and by
+99.7s 171 [rank0]: making sure all `forward` function outputs participate in calculating loss.
+99.7s 172 [rank0]: If you already have done the above, then the distributed data parallel module wasn't able to locate the output tensors in the return value of your module's `forward` function. Please include the loss function and the structure of the return value of `forward` of your module when reporting this issue (e.g. list, dict, iterable).
+99.7s 173 [rank0]: Parameter indices which did not receive grad for rank 0: 165 166 167 168
+99.7s 174 [rank0]:  In addition, you can set the environment variable TORCH_DISTRIBUTED_DEBUG to either INFO or DETAIL to print out information about which particular parameters did not receive gradient on this rank as part of this error
+99.7s 175 
+99.7s 176 [rank0]: Traceback (most recent call last):
+99.7s 177 [rank0]:   File "/kaggle/working/train_ddp.py", line 366, in <module>
+99.7s 178 [rank0]:     main()
+99.7s 179 [rank0]:     ~~~~^^
+99.7s 180 [rank0]:   File "/kaggle/working/train_ddp.py", line 247, in main
+99.7s 181 [rank0]:     logits, _ = ddp_model(
+99.7s 182 [rank0]:                 ~~~~~~~~~^
+99.7s 183 [rank0]:         batch["input_ids"].to(device),
+99.7s 184 [rank0]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+99.7s 185 [rank0]:     ...<3 lines>...
+99.7s 186 [rank0]:         batch["qtype"].to(device),
+99.7s 187 [rank0]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+99.7s 188 [rank0]:     )
+99.7s 189 [rank0]:     ^
+99.7s 190 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+99.7s 191 [rank0]:     return self._call_impl(*args, **kwargs)
+99.7s 192 [rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+99.7s 193 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+99.7s 194 [rank0]:     return forward_call(*args, **kwargs)
+99.7s 195 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1695, in forward
+99.7s 196 [rank0]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+99.7s 197 [rank0]:                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+99.7s 198 [rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1584, in _pre_forward
+99.7s 199 [rank0]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+99.7s 200 [rank0]:                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+99.7s 201 [rank0]: RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one. This error indicates that your module has parameters that were not used in producing loss. You can enable unused parameter detection by passing the keyword argument `find_unused_parameters=True` to `torch.nn.parallel.DistributedDataParallel`, and by
+99.7s 202 [rank0]: making sure all `forward` function outputs participate in calculating loss.
+99.7s 203 [rank0]: If you already have done the above, then the distributed data parallel module wasn't able to locate the output tensors in the return value of your module's `forward` function. Please include the loss function and the structure of the return value of `forward` of your module when reporting this issue (e.g. list, dict, iterable).
+99.7s 204 [rank0]: Parameter indices which did not receive grad for rank 0: 165 166 167 168
+99.7s 205 [rank0]:  In addition, you can set the environment variable TORCH_DISTRIBUTED_DEBUG to either INFO or DETAIL to print out information about which particular parameters did not receive gradient on this rank as part of this error
+100.0s 206 [rank1]: Traceback (most recent call last):
+100.0s 207 [rank1]:   File "/kaggle/working/train_ddp.py", line 366, in <module>
+100.0s 208 [rank1]:     main()
+100.0s 209 [rank1]:     ~~~~^^
+100.0s 210 [rank1]:   File "/kaggle/working/train_ddp.py", line 247, in main
+100.0s 211 [rank1]:     logits, _ = ddp_model(
+100.0s 212 [rank1]:                 ~~~~~~~~~^
+100.0s 213 [rank1]:         batch["input_ids"].to(device),
+100.0s 214 [rank1]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+100.0s 215 [rank1]:     ...<3 lines>...
+100.0s 216 [rank1]:         batch["qtype"].to(device),
+100.0s 217 [rank1]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+100.0s 218 [rank1]:     )
+100.0s 219 [rank1]:     ^
+100.0s 220 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+100.0s 221 [rank1]:     return self._call_impl(*args, **kwargs)
+100.0s 222 [rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+100.0s 223 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+100.0s 224 [rank1]:     return forward_call(*args, **kwargs)
+100.0s 225 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1695, in forward
+100.0s 226 [rank1]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+100.0s 227 [rank1]:                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+100.0s 228 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1584, in _pre_forward
+100.0s 229 [rank1]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+100.0s 230 [rank1]:                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+100.0s 231 [rank1]: RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one. This error indicates that your module has parameters that were not used in producing loss. You can enable unused parameter detection by passing the keyword argument `find_unused_parameters=True` to `torch.nn.parallel.DistributedDataParallel`, and by
+100.0s 232 [rank1]: making sure all `forward` function outputs participate in calculating loss.
+100.0s 233 [rank1]: If you already have done the above, then the distributed data parallel module wasn't able to locate the output tensors in the return value of your module's `forward` function. Please include the loss function and the structure of the return value of `forward` of your module when reporting this issue (e.g. list, dict, iterable).
+100.0s 234 [rank1]: Parameter indices which did not receive grad for rank 1: 165 166 167 168
+100.0s 235 [rank1]:  In addition, you can set the environment variable TORCH_DISTRIBUTED_DEBUG to either INFO or DETAIL to print out information about which particular parameters did not receive gradient on this rank as part of this error
+100.2s 236 [rank1]: Traceback (most recent call last):
+100.2s 237 [rank1]:   File "/kaggle/working/train_ddp.py", line 366, in <module>
+100.2s 238 [rank1]:     main()
+100.2s 239 [rank1]:     ~~~~^^
+100.2s 240 [rank1]:   File "/kaggle/working/train_ddp.py", line 247, in main
+100.2s 241 [rank1]:     logits, _ = ddp_model(
+100.2s 242 [rank1]:                 ~~~~~~~~~^
+100.2s 243 [rank1]:         batch["input_ids"].to(device),
+100.2s 244 [rank1]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+100.2s 245 [rank1]:     ...<3 lines>...
+100.2s 246 [rank1]:         batch["qtype"].to(device),
+100.2s 247 [rank1]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+100.2s 248 [rank1]:     )
+100.2s 249 [rank1]:     ^
+100.2s 250 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+100.2s 251 [rank1]:     return self._call_impl(*args, **kwargs)
+100.2s 252 [rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+100.2s 253 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+100.2s 254 [rank1]:     return forward_call(*args, **kwargs)
+100.2s 255 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1695, in forward
+100.2s 256 [rank1]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+100.2s 257 [rank1]:                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+100.2s 258 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1584, in _pre_forward
+100.2s 259 [rank1]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+100.2s 260 [rank1]:                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+100.2s 261 [rank1]: RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one. This error indicates that your module has parameters that were not used in producing loss. You can enable unused parameter detection by passing the keyword argument `find_unused_parameters=True` to `torch.nn.parallel.DistributedDataParallel`, and by
+100.2s 262 [rank1]: making sure all `forward` function outputs participate in calculating loss.
+100.2s 263 [rank1]: If you already have done the above, then the distributed data parallel module wasn't able to locate the output tensors in the return value of your module's `forward` function. Please include the loss function and the structure of the return value of `forward` of your module when reporting this issue (e.g. list, dict, iterable).
+100.2s 264 [rank1]: Parameter indices which did not receive grad for rank 1: 165 166 167 168
+100.2s 265 [rank1]:  In addition, you can set the environment variable TORCH_DISTRIBUTED_DEBUG to either INFO or DETAIL to print out information about which particular parameters did not receive gradient on this rank as part of this error
+100.2s 266 
+100.2s 267 [rank1]: Traceback (most recent call last):
+100.2s 268 [rank1]:   File "/kaggle/working/train_ddp.py", line 366, in <module>
+100.2s 269 [rank1]:     main()
+100.2s 270 [rank1]:     ~~~~^^
+100.2s 271 [rank1]:   File "/kaggle/working/train_ddp.py", line 247, in main
+100.2s 272 [rank1]:     logits, _ = ddp_model(
+100.2s 273 [rank1]:                 ~~~~~~~~~^
+100.2s 274 [rank1]:         batch["input_ids"].to(device),
+100.2s 275 [rank1]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+100.2s 276 [rank1]:     ...<3 lines>...
+100.2s 277 [rank1]:         batch["qtype"].to(device),
+100.2s 278 [rank1]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+100.2s 279 [rank1]:     )
+100.2s 280 [rank1]:     ^
+100.2s 281 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+100.2s 282 [rank1]:     return self._call_impl(*args, **kwargs)
+100.2s 283 [rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+100.2s 284 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+100.2s 285 [rank1]:     return forward_call(*args, **kwargs)
+100.2s 286 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1695, in forward
+100.2s 287 [rank1]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+100.2s 288 [rank1]:                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+100.2s 289 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1584, in _pre_forward
+100.2s 290 [rank1]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+100.2s 291 [rank1]:                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+100.2s 292 [rank1]: RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one. This error indicates that your module has parameters that were not used in producing loss. You can enable unused parameter detection by passing the keyword argument `find_unused_parameters=True` to `torch.nn.parallel.DistributedDataParallel`, and by
+100.2s 293 [rank1]: making sure all `forward` function outputs participate in calculating loss.
+100.2s 294 [rank1]: If you already have done the above, then the distributed data parallel module wasn't able to locate the output tensors in the return value of your module's `forward` function. Please include the loss function and the structure of the return value of `forward` of your module when reporting this issue (e.g. list, dict, iterable).
+100.2s 295 [rank1]: Parameter indices which did not receive grad for rank 1: 165 166 167 168
+100.2s 296 [rank1]:  In addition, you can set the environment variable TORCH_DISTRIBUTED_DEBUG to either INFO or DETAIL to print out information about which particular parameters did not receive gradient on this rank as part of this error
+100.2s 297 [rank0]:[W1206 19:02:47.473265546 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+100.4s 298 [rank0]:[W1206 19:02:47.473265546 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+100.4s 299 
+100.4s 300 [rank0]:[W1206 19:02:47.473265546 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+103.2s 301 W1206 19:02:50.705000 104 torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 113 closing signal SIGTERM
+103.2s 302 E1206 19:02:50.738000 104 torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 0 (pid: 112) of binary: /usr/bin/python3
+103.2s 303 Traceback (most recent call last):
+103.2s 304 File "/usr/local/bin/torchrun", line 10, in <module>
+103.2s 305 sys.exit(main())
+103.2s 306 ~~~~^^
+103.2s 307 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+103.2s 308 return f(*args, **kwargs)
+103.2s 309 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 990, in main
+103.2s 310 run(args)
+103.2s 311 ~~~^^^^^^
+103.2s 312 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 981, in run
+103.2s 313 elastic_launch(
+103.2s 314 ~~~~~~~~~~~~~~~
+103.2s 315 config=config,
+103.2s 316 ~~~~~~~~~~~~~~
+103.2s 317 entrypoint=cmd,
+103.2s 318 ~~~~~~~~~~~~~~~
+103.2s 319 )(*cmd_args)
+103.2s 320 ~^^^^^^^^^^^
+103.2s 321 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 170, in __call__
+103.2s 322 return launch_agent(self._config, self._entrypoint, list(args))
+103.2s 323 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+103.2s 324 raise ChildFailedError(
+103.2s 325 ...<2 lines>...
+103.2s 326 )
+103.2s 327 torch.distributed.elastic.multiprocessing.errors.ChildFailedError:
+103.2s 328 ============================================================
+103.2s 329 /kaggle/working/train_ddp.py FAILED
+103.2s 330 ------------------------------------------------------------
+103.2s 331 Failures:
+103.2s 332 [1]:
+103.2s 333 time      : 2026-12-06_19:02:50
+103.2s 334 host      : 719e36989e3b
+103.2s 335 rank      : 1 (local_rank: 1)
+103.2s 336 exitcode  : 1 (pid: 113)
+103.2s 337 error_file: <N/A>
+103.2s 338 traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+103.2s 339 ------------------------------------------------------------
+103.2s 340 Root Cause (first observed failure):
+103.2s 341 [0]:
+103.2s 342 time      : 2026-12-06_19:02:50
+103.2s 343 host      : 719e36989e3b
+103.2s 344 rank      : 0 (local_rank: 0)
+103.2s 345 exitcode  : 1 (pid: 112)
+103.2s 346 error_file: <N/A>
+103.2s 347 traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+103.2s 348 ============================================================
+103.4s 349 W1206 19:02:50.705000 104 torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 113 closing signal SIGTERM
+103.4s 350 E1206 19:02:50.738000 104 torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 0 (pid: 112) of binary: /usr/bin/python3
+103.4s 351 Traceback (most recent call last):
+103.4s 352 File "/usr/local/bin/torchrun", line 10, in <module>
+103.4s 353 sys.exit(main())
+103.4s 354 ~~~~^^
+103.4s 355 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+103.4s 356 return f(*args, **kwargs)
+103.4s 357 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 990, in main
+103.4s 358 run(args)
+103.4s 359 ~~~^^^^^^
+103.4s 360 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 981, in run
+103.4s 361 elastic_launch(
+103.4s 362 ~~~~~~~~~~~~~~~
+103.4s 363 config=config,
+103.4s 364 ~~~~~~~~~~~~~~
+103.4s 365 entrypoint=cmd,
+103.4s 366 ~~~~~~~~~~~~~~~
+103.4s 367 )(*cmd_args)
+103.4s 368 ~^^^^^^^^^^^
+103.4s 369 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 170, in __call__
+103.4s 370 return launch_agent(self._config, self._entrypoint, list(args))
+103.4s 371 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+103.4s 372 raise ChildFailedError(
+103.4s 373 ...<2 lines>...
+103.4s 374 )
+103.4s 375 torch.distributed.elastic.multiprocessing.errors.ChildFailedError:
+103.4s 376 ============================================================
+103.4s 377 /kaggle/working/train_ddp.py FAILED
+103.4s 378 ------------------------------------------------------------
+103.4s 379 Failures:
+103.4s 380 [1]:
+103.4s 381 time      : 2026-12-06_19:02:50
+103.4s 382 host      : 719e36989e3b
+103.4s 383 rank      : 1 (local_rank: 1)
+103.4s 384 exitcode  : 1 (pid: 113)
+103.4s 385 error_file: <N/A>
+103.4s 386 traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+103.4s 387 ------------------------------------------------------------
+103.4s 388 Root Cause (first observed failure):
+103.4s 389 [0]:
+103.4s 390 time      : 2026-12-06_19:02:50
+103.4s 391 host      : 719e36989e3b
+103.4s 392 rank      : 0 (local_rank: 0)
+103.4s 393 exitcode  : 1 (pid: 112)
+103.4s 394 error_file: <N/A>
+103.4s 395 traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+103.4s 396 ============================================================
+103.4s 397 
+103.4s 398 W1206 19:02:50.705000 104 torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 113 closing signal SIGTERM
+103.4s 399 E1206 19:02:50.738000 104 torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 0 (pid: 112) of binary: /usr/bin/python3
+103.4s 400 Traceback (most recent call last):
+103.4s 401 File "/usr/local/bin/torchrun", line 10, in <module>
+103.4s 402 sys.exit(main())
+103.4s 403 ~~~~^^
+103.4s 404 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+103.4s 405 return f(*args, **kwargs)
+103.4s 406 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 990, in main
+103.4s 407 run(args)
+103.4s 408 ~~~^^^^^^
+103.4s 409 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 981, in run
+103.4s 410 elastic_launch(
+103.4s 411 ~~~~~~~~~~~~~~~
+103.4s 412 config=config,
+103.4s 413 ~~~~~~~~~~~~~~
+103.4s 414 entrypoint=cmd,
+103.4s 415 ~~~~~~~~~~~~~~~
+103.4s 416 )(*cmd_args)
+103.4s 417 ~^^^^^^^^^^^
+103.4s 418 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 170, in __call__
+103.4s 419 return launch_agent(self._config, self._entrypoint, list(args))
+103.4s 420 File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+103.4s 421 raise ChildFailedError(
+103.4s 422 ...<2 lines>...
+103.4s 423 )
+103.4s 424 torch.distributed.elastic.multiprocessing.errors.ChildFailedError:
+103.4s 425 ============================================================
+103.4s 426 /kaggle/working/train_ddp.py FAILED
+103.4s 427 ------------------------------------------------------------
+103.4s 428 Failures:
+103.4s 429 [1]:
+103.4s 430 time      : 2026-12-06_19:02:50
+103.4s 431 host      : 719e36989e3b
+103.4s 432 rank      : 1 (local_rank: 1)
+103.4s 433 exitcode  : 1 (pid: 113)
+103.4s 434 error_file: <N/A>
+103.4s 435 traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+103.4s 436 ------------------------------------------------------------
+103.4s 437 Root Cause (first observed failure):
+103.4s 438 [0]:
+103.4s 439 time      : 2026-12-06_19:02:50
+103.4s 440 host      : 719e36989e3b
+103.4s 441 rank      : 0 (local_rank: 0)
+103.4s 442 exitcode  : 1 (pid: 112)
+103.4s 443 error_file: <N/A>
+103.4s 444 traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+103.4s 445 ============================================================
+104.7s 446 Traceback (most recent call last):
+104.7s 447 File "<string>", line 1, in <module>
+104.7s 448 import sys;import papermill as pm;pm.execute_notebook("__notebook__.ipynb","__notebook__.ipynb",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)
+104.7s 449 ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+104.7s 450 File "/usr/local/lib/python3.13/dist-packages/papermill/execute.py", line 131, in execute_notebook
+104.7s 451 raise_for_execution_errors(nb, output_path)
+104.7s 452 ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+104.7s 453 File "/usr/local/lib/python3.13/dist-packages/papermill/execute.py", line 251, in raise_for_execution_errors
+104.7s 454 raise error
+104.7s 455 papermill.exceptions.PapermillExecutionError:
+104.7s 456 ---------------------------------------------------------------------------
+104.7s 457 Exception encountered at "In [6]":
+104.7s 458 ---------------------------------------------------------------------------
+104.7s 459 CalledProcessError                        Traceback (most recent call last)
+104.7s 460 /tmp/ipykernel_23/3950791167.py in <cell line: 0>()
+104.7s 461 58     print("Launching:", " ".join(cmd))
+104.7s 462 59     t_run = time.time()
+104.7s 463 ---> 60     proc = subprocess.run(cmd, check=True)
+104.7s 464 61     train_s = round(time.time() - t_run, 1)
+104.7s 465 62     print(f"\nTraining finished in {train_s/60:.1f} min. Running post-training evaluation...")
+104.7s 466 
+104.7s 467 /usr/lib/python3.13/subprocess.py in run(input, capture_output, timeout, check, *popenargs, **kwargs)
+104.7s 468 576         retcode = process.poll()
+104.7s 469 577         if check and retcode:
+104.7s 470 --> 578             raise CalledProcessError(retcode, process.args,
+104.7s 471 579                                      output=stdout, stderr=stderr)
+104.7s 472 580     return CompletedProcess(process.args, retcode, stdout, stderr)
+104.7s 473 
+104.7s 474 CalledProcessError: Command '['torchrun', '--standalone', '--nproc_per_node=2', '/kaggle/working/train_ddp.py', '/root/.cache/huggingface/hub/models--convaiinnovations--laya-multilingual/snapshots/d271d5625fc09acfb6e28398584275fdbec9134f', '/kaggle/working/runs/M7_base_mm_bal', '--train', '/kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/mm_bal_train.jsonl', '--val', '/kaggle/input/datasets/abderrahimzineddine/daleel-v2-labels/mm_bal_val.jsonl', '--name', 'M7_base_mm_bal', '--epochs', '3', '--micro-batch', '8', '--grad-accum', '4', '--lr-encoder', '1.5e-05', '--lr-head', '8e-05', '--max-len', '1024', '--head-max-len', '256', '--cfg-extra', '{"experiment_id": "M7_base_mm_bal", "start_model": "convaiinnovations/laya-multilingual", "train_file": "mm_bal_train.jsonl", "val_file": "mm_bal_val.jsonl"}', '--pick-best']' returned non-zero exit status 1.
+104.7s 475 
+107.0s 476 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+107.0s 477 cells[i][c] = re.sub('\\\\\|', '|', cell)
+107.2s 478 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+107.2s 479 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+107.9s 480 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+108.0s 481 [NbConvertApp] Writing 114978 bytes to __notebook__.ipynb
+110.7s 482 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+111.4s 483 [NbConvertApp] Writing 500255 bytes to __results__.html

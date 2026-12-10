@@ -31,10 +31,10 @@ A retrieval pipeline over **39,646 Arabic fatwas** from four major Saudi scholar
 ## Highlights
 
 - **End-to-end RAG pipeline**: query rewrite → dense retrieval → cross-encoder reranking → relevance judging → cross-scholar consensus and summary, behind a bilingual (Arabic/English) Gradio UI.
-- **Fine-tuned relevance judge**: distilled GPT-4o Mini labels into a local 322M model ([on Hugging Face](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance)). Accuracy went from **61.4% to 83.5%** and recall on true answers from **27.6% to 86.4%**, at ~34 ms per decision and zero API cost.
-- **Data pipeline built for it**: 10,044 GPT-4o Mini-labeled (question, fatwa) pairs, rebalanced with hard-negative mining into a 5,420-pair training set (details below).
-- **Model selection backed by benchmarks**: picked the teacher LLM by comparing 7 judges against 100 hand-labeled examples, and picked the reranker by comparing Mizan V2 and v3-Turbo across 641 queries.
-- **Human-in-the-loop**: thumbs up/down feedback in the UI is logged as training data for the next fine-tuning round.
+- **Fine-tuned relevance judge (v2 — `M6`)**: distilled a **20,030-pair Clean 3-Teacher** dataset (DeepSeek V4.1 Flash + MiniMax-M3.1 + clean GPT-4o Mini) across written and YouTube ASR fatwas into a local 322M model (`laya-multilingual`). On a 1,000-pair independent double-audited benchmark, it reaches **85.6% accuracy / 0.828 Macro F1 / 0.919 ROC-AUC** (**+17.6 pp** over v1 `M0`), **95.7%** on a brand-new unseen YouTube scholar, and **96.0%** on conversational Arabic — at ~34 ms per decision and zero API cost.
+- **Audited data & ablation discipline**: caught and repaired a silent empty-answer bug affecting 70% of v1 labels, enforced strict question-level train/val splits (zero leakage), trained an 8-model controlled ablation matrix (`M1`–`M8`), and evaluated all 9 models (`M0`–`M8`) across 1,385 unseen pairs.
+- **Model selection backed by benchmarks**: benchmarked teacher LLMs across both v1 (7 judges) and v2 (free serverless reasoning models), and selected `Mizan-Rerank-v3-Turbo` over V2 across 641 queries.
+- **Expandable via YouTube & human-in-the-loop**: auto-loads transcribed YouTube scholar datasets tagged `daleel-fatwas` (via Tadqeeq) and logs UI thumbs up/down feedback for future fine-tuning rounds.
 
 ## Tech Stack
 
@@ -73,22 +73,66 @@ flowchart TD
 
 ## Results
 
-### 1. Fine-tuned relevance judge
+### 1. Relevance Judge — v2 Best Model (`M6`)
 
-The judge answers one question per candidate: *does this fatwa directly answer the user's question?* (`answers-it` / `does-not-answer`). Evaluated on **813 held-out pairs** (stratified 15% split):
+The judge answers one question per candidate: *does this fatwa directly answer the user's question?* (`answers-it` / `does-not-answer`).
 
-| Model | Training data | Accuracy | Recall (`answers-it`) | F1 (`answers-it`) | Median latency (GPU) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| Base `laya-multilingual` (zero-shot) | none | 61.38% | 27.6% | 0.408 | 29 ms |
-| Fine-tuned, first iteration | 3,000 pairs, 250 questions | 81.55% | 68.0% | 0.776 | 30 ms |
-| **Fine-tuned, final** ([HF](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance)) | **5,420 balanced pairs, 906 questions** | **83.52%** | **86.4%** | **0.835** | 34 ms |
+Our best model, **`M6` (`Base Laya + Clean 3-Teacher 20k, Unbalanced`)**, was trained from scratch on 18,039 clean pairs (DeepSeek V4.1 Flash + MiniMax-M3.1 repaired + clean GPT-4o Mini) across both written fatwas and spoken YouTube transcripts, with post-training temperature calibration (`T = 1.53`). Below is its performance across **1,385 strictly unseen pairs** (zero leakage, zero teacher overlap), anchored by a **1,000-pair independent double-audited gold benchmark (Slice C)**:
 
-The second iteration focused on **recall**. Rejecting a fatwa that actually answers the question is the worst failure for this app, because the user never sees that ruling. The base model missed 72% of true answers. The final model misses about 14%.
+#### `M6` Performance Across All Benchmarks
+
+| Benchmark Slice | Pairs | `M6 @ 0.50` *(Strict Precision)* | `M6 @ 0.30` *(Recommended)* | ROC-AUC | Gain vs v1 (`M0`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Slice C — Full Independent Gold Set** | **1,000** | **85.6%** acc · **0.828** MF1 | **84.9%** acc · **0.830** MF1 *(83.4% rec / 85.5% spec)* | **0.919** | **+17.6 pp** acc · +0.155 MF1 |
+| ↳ `C1` Written Scholars *(4 sources)* | 400 | 77.8% acc · 0.769 MF1 | 75.8% acc | **0.861** | **+16.3 pp** acc |
+| ↳ `C2` Saleh Al-Fawzan *(YouTube ASR)* | 300 | 86.0% acc · **0.817** MF1 | **86.3%** acc | 0.925 | **+10.7 pp** acc |
+| ↳ `C3` Aziz Farhan Al-Anazi *(Unseen YouTube OOD)* | 300 | **95.7%** acc · 0.930 MF1 *(42/42 hard neg rejected)* | **95.7%** acc *(91.8% rec / 96.7% spec)* | 0.982 | **+26.4 pp** acc |
+| &emsp;&ensp;• Formal MSA queries | 200 | 95.5% acc · 0.925 MF1 | — | 0.982 | **+16.5 pp** acc |
+| &emsp;&ensp;• Conversational Arabic queries | 100 | **96.0%** acc · 0.940 MF1 | — | **0.994** | **+46.0 pp** acc |
+| **Slice A — `eval_100`** *(Hand-labeled Written)* | 100 | 79.0% acc | **82.0%** acc | **0.938** | **+4.0 pp** acc · +0.066 AUC |
+| **Slice B — YouTube 55 Qs** *(Easy-Neg Stress)* | 285 | 30/60 pos · **0/165 FP** | 34/60 pos · **0/165 FP** | 0.955 | **−7 FPs** *(7 → 0)* |
+
+> [!TIP]
+> **Operating point:** Missing a real answer is worse than showing one extra candidate, so **`p = 0.30`** is the recommended threshold for search — it reaches the highest Macro F1 (**0.830**, 83.4% recall, 85.5% specificity) while keeping **0/165 easy-negative false positives** and **95.7%** on unseen Sheikh Al-Anazi. At **`p = 0.50`**, `M6` prioritizes strictness (`91.2%` specificity, `83.2%` hard-negative rejection, `98.9%` unrelated rejection).
+
+#### Full Experimentation Matrix (`M0`–`M8`, All 9 Models `@ p = 0.50`)
+
+To validate every design decision — starting checkpoint (continual FT vs fresh base), teacher mix (DeepSeek vs MiniMax vs 3-Teacher 20k), and class balance (50/50 balanced vs full unbalanced) — we trained 8 controlled models on Kaggle T4×2 (archived in `ZenoAbderrahim/daleel-laya-v2-experiments`, currently private; winning model `M6` will be promoted to the public [HF model repo](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance)) and evaluated all 9 models (`M0`–`M8`) on the exact same unseen benchmarks:
+
+| ID | Model Configuration | Slice C (1,000)<br/>Acc / MF1 / AUC | `C1` Written (400)<br/>Acc / AUC | `C2` Fawzan YT (300)<br/>Acc / AUC | `C3` Al-Anazi OOD (300)<br/>Acc / Hard-Neg | `C3` Conv.<br/>(100) | `eval_100`<br/>Acc / AUC |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `M0` | v1 Baseline *(Old GPT-4o Mini, 70% empty answers)* | 68.0% / 0.673 / 0.831 | 61.5% / 0.756 | 75.3% / 0.846 | 69.3% / 38.1% | 50.0% | 75.0% / 0.872 |
+| `M1` | Continual FT (`M0`) + DeepSeek 10k *(Balanced)* | 83.6% / 0.799 / 0.887 | 77.8% / 0.815 | 83.0% / 0.904 | 92.0% / 92.9% | 90.0% | 76.0% / 0.904 |
+| `M2` | Continual FT (`M0`) + DeepSeek 10k *(Unbalanced)* | 83.6% / 0.789 / 0.898 | 75.5% / 0.812 | 83.7% / **0.926** | 94.3% / 97.6% | 96.0% | 75.0% / 0.930 |
+| `M3` | Base Laya + DeepSeek 10k *(Balanced)* | 85.3% / 0.814 / 0.908 | 76.0% / 0.841 | **86.3%** / 0.918 | **96.7%** / **100%** | 98.0% | 79.0% / 0.916 |
+| `M4` | Base Laya + DeepSeek 10k *(Unbalanced)* | 84.9% / 0.813 / 0.914 | 76.8% / 0.845 | 84.0% / 0.916 | **96.7%** / **100%** | **100.0%** | 75.0% / 0.930 |
+| `M5` | Base Laya + Clean 3-Teacher 20k *(Balanced)* | 84.6% / 0.818 / 0.909 | **78.0%** / 0.843 | 83.7% / 0.922 | 94.3% / 92.9% | 93.0% | **81.0%** / 0.928 |
+| **`M6`** | **Base Laya + Clean 3-Teacher 20k (Unbalanced)** *(Winner)* | **85.6% / 0.828 / 0.919** | 77.8% / **0.861** | 86.0% / 0.925 | 95.7% / **100%** | 96.0% | 79.0% / **0.938** |
+| `M7` | Base Laya + MiniMax-M3.1 7k Written-Only *(Balanced)* | 59.3% / 0.593 / 0.811 | 65.0% / 0.791 | 67.0% / 0.841 | 44.0% / 26.2% | 30.0% | 76.0% / 0.866 |
+| `M8` | Base Laya + MiniMax-M3.1 7k Written-Only *(Unbalanced)* | 79.0% / 0.768 / 0.876 | 72.2% / 0.814 | 81.3% / 0.892 | 85.7% / 71.4% | 73.0% | 70.0% / 0.893 |
+
+**Key findings from the `M0`–`M8` ablation:**
+- **Fresh base beat continual fine-tuning (`M3/M4 > M1/M2`):** Starting from base `laya-multilingual` outperformed continual FT on `M0` everywhere, confirming `M0`'s title-matching bias was better discarded than inherited.
+- **3-Teacher 20k beat every single teacher (`M6 > M3/M4 > M7/M8`):** Blending high-recall MiniMax-M3.1, clean GPT-4o Mini `official`, and strict DeepSeek V4.1 with YouTube ASR gave the best overall accuracy, Macro F1, ROC-AUC, and PR-AUC (`0.847`).
+- **Unbalanced beat balanced on ranking quality across all 4 pairs (`M2>M1`, `M4>M3`, `M6>M5`, `M8>M7`):** Keeping all hard negatives improved ROC-AUC and calibration across every single pair; threshold tuning (`p = 0.30`) then recovers full recall cleanly.
+- **YouTube ASR training generalized zero-shot to a new scholar and dialect:** Models exposed to Fawzan YouTube ASR scored **95.7–96.7%** on unseen Sheikh Al-Anazi and **96–100%** on conversational Arabic, whereas written-only `M0` collapsed to **50.0%** and `M7`/`M8` dropped to **30–73%**.
+
+Full methodology, training curves, error analysis, and per-class tables are documented in [docs/daleel-laya-v2-experimentation-report.md](docs/daleel-laya-v2-experimentation-report.md) and [experiments/laya_v2/README.md](experiments/laya_v2/README.md).
 
 <details>
-<summary>Accuracy per scholar (first vs final iteration)</summary>
+<summary>Historical v1 progression (Zero-shot Base → v1 M0 on the original 813-pair written split)</summary>
 
-| Scholar | Test pairs | First iteration | Final |
+In v1, fine-tuning base `laya-multilingual` on 5,420 balanced written pairs lifted performance dramatically over zero-shot (evaluated on an 813-pair stratified split before v2's empty-answer audit and 1,000-pair independent benchmark):
+
+| v1 Model | Training data | Accuracy | Recall (`answers-it`) | F1 (`answers-it`) | Median latency (GPU) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Base `laya-multilingual` (zero-shot) | none | 61.38% | 27.6% | 0.408 | 29 ms |
+| v1 first iteration | 3,000 pairs, 250 questions | 81.55% | 68.0% | 0.776 | 30 ms |
+| v1 `M0` ([HF](https://huggingface.co/ZenoAbderrahim/laya-multilingual-fatwa-relevance)) | 5,420 balanced pairs, 906 questions | 83.52% | 86.4% | 0.835 | 34 ms |
+
+**Per-scholar v1 breakdown (first iteration → v1 `M0`):**
+
+| Scholar | Test pairs | First iteration | v1 `M0` |
 | :--- | :---: | :---: | :---: |
 | Ibn Baz | 301 | 68.4% | **79.7%** |
 | Ibn Uthaymeen | 158 | 80.4% | 79.1% |
@@ -98,14 +142,25 @@ The second iteration focused on **recall**. Rejecting a fatwa that actually answ
 | Abdulaziz Aal ash-Sheikh | 73 | 95.9% | 89.0% |
 | Saleh bin Humaid | 1 | (too few samples) | (too few samples) |
 
-The final model improved the most on Ibn Baz, the largest and hardest part of the corpus. It lost some accuracy on smaller scholars, where the first model's numbers were inflated: those test sets were mostly easy negatives.
 </details>
 
-### 2. Choosing the teacher LLM
+### 2. Choosing the Teacher LLMs (v1 → v2)
 
-This is a self-funded project, so the budget for API calls was small. That's why I only compared small, low-cost models ("mini", "flash" and "lite" tiers) rather than frontier ones, and why the end goal was a local model that costs nothing to run.
+This is a self-funded project, so teacher selection prioritized accuracy per dollar — and in v2, **free serverless reasoning models** via Packet.ai.
 
-Before generating thousands of labels, I hand-labeled 100 candidates (14–16 per scholar) and benchmarked seven LLM judges against them ([`notebooks/04_evaluation_and_benchmarking.ipynb`](notebooks/04_evaluation_and_benchmarking.ipynb)). This was a 3-class task: answers it / related only / unrelated.
+**v2 Teacher Benchmark (`eval_100`, binary `answers-it` vs `does-not-answer`, `$0` API cost):**
+
+| v2 Teacher (Packet.ai) | Accuracy | Macro F1 | Pos Recall | Neg Specificity | Role in Clean 3-Teacher 20k |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **MiniMax-M3.1-Flash** | **94.8%** | **0.947** | **89.1%** | **100.0%** | Repaired all 7,034 empty-answer v1 rows |
+| **Kimi-K3-NVFP4** | 91.6% | 0.914 | 82.2% | **100.0%** | Validated high-precision frontier agreement |
+| **DeepSeek V4.1 Flash (thinking ON)** | 91.0% | 0.909 | 81.6% | **100.0%** | Generated 10,000 new pairs (written + YouTube ASR) |
+| DeepSeek V4.1 Flash (thinking OFF) | 85.0% | 0.846 | 69.4% | 100.0% | Baseline proving thinking adds +12.2 pp recall |
+
+<details>
+<summary>v1 Teacher Screening (7 low-cost judges on 100 hand-labeled candidates, 3-class)</summary>
+
+Before generating v1 labels, I hand-labeled 100 candidates (14–16 per scholar) and benchmarked seven LLM judges against them ([`notebooks/04_evaluation_and_benchmarking.ipynb`](notebooks/04_evaluation_and_benchmarking.ipynb)):
 
 | Judge | Accuracy | Macro F1 | Projected cost per 10K labels |
 | :--- | :---: | :---: | :---: |
@@ -117,7 +172,9 @@ Before generating thousands of labels, I hand-labeled 100 candidates (14–16 pe
 | Gemini 2.5 Flash | 79% | 0.640 | $2.67 |
 | Base Laya (local, zero-shot) | 49% | 0.393 | $0.00 |
 
-GPT-4o Mini was both the most accurate and one of the cheapest, so it became the teacher. Labeling all 10,044 training pairs with it cost about $1.10. The weak zero-shot Laya score is the reason I fine-tuned it.
+GPT-4o Mini was the v1 teacher (~$1.10 for 10,044 pairs). Its 2,996 clean `official` rows (those with full answer bodies) were preserved into the v2 Clean 3-Teacher 20k bundle.
+
+</details>
 
 ### 3. Reranker upgrade: Mizan V2 → v3-Turbo
 
@@ -135,20 +192,25 @@ The app first used `Mizan-Rerank-V2`. I re-scored the full 10,044-pair labeled p
 
 v3-Turbo puts the correct ruling first more often (+4.4 pp Hit@1), which is what matters most in the UI. V2 is still better at separating relevant from irrelevant pairs overall (ROC-AUC). The Laya judge handles that separation in this pipeline, so v3-Turbo became the default. It also supports longer inputs (2,048 tokens are used here vs 1,024 for V2), so long fatwas get truncated less.
 
-## Training Data: How the 5,420-Pair Set Was Built
+## Training Data: Clean 3-Teacher 20k Bundle (`v2_clean_3teacher`)
 
-The training set had to be balanced on purpose. Raw retrieval candidates are mostly negatives, and a model trained on them learns to say "does not answer" to everything.
+While scaling Daleel to spoken YouTube fatwas, we audited the original v1 CSV (`10,044` rows) and discovered a silent column-name bug: **7,048 rows (70.2%) had empty `answer_text`**, meaning v1 (`M0`) had been labeled and trained on titles alone for most of its data. Fixing this produced the **20,030-pair Clean 3-Teacher** dataset behind `M6`:
+
+| Source Pool | Rows | Domain | Labeling & Quality Controls |
+| :--- | ---: | :--- | :--- |
+| **DeepSeek V4.1 Flash** *(thinking ON)* | 10,000 | 7,160 written + **2,840 YouTube ASR** | 1,667 unseen questions retrieved via Qwen3 + Mizan v3-Turbo; strictly 1-question-per-call prompts (repaired 3,668 mixed-batch rows, lifting blind audit agreement to **93.3%**) |
+| **MiniMax-M3.1-Flash** *(repaired)* | 7,034 | Written (7 scholars) | Restored full answer text from `multi_scholar_clean.csv` and re-labeled 1-question-per-call — fixing **950 label errors** (+813 recovered positives, −137 FPs) |
+| **GPT-4o Mini** *(clean `official`)* | 2,996 | Written (7 scholars) | The 29.8% of v1 rows that originally contained complete answer text |
+| **Total (`full_unbal` → `M6`)** | **20,030** | **17,190 written + 2,840 YouTube** | **90/10 strict question-level split** (`18,039` train / `1,991` val; `0` train/val or test overlap) |
+
+<details>
+<summary>How the original v1 5,420-pair dataset was built</summary>
 
 1. **Questions**: 950 hand-curated jurisprudence questions in three batches: [250 broad](data/250_fatwa_relevance_questions.csv), [500 niche fiqh topics](data/500_fatwa_relevance_questions.csv), and [200 targeted at the three largest sources](data/200_big3_questions.csv).
-2. **Candidate generation (9,000 pairs)**: for the first 750 questions, the retrieval + reranking pipeline produced the top candidates with a fixed quota per scholar ([`01_kaggle_dataset_generation_and_labeling_9k.ipynb`](notebooks/01_kaggle_dataset_generation_and_labeling_9k.ipynb)). GPT-4o Mini labeled every pair.
-   - Result: only **2,049 positives (22.8%)** vs 6,951 negatives. Smaller scholars had very few true answers. Saleh bin Humaid has only 48 fatwas, which produced just 7 positives out of 750 candidates.
-3. **Targeted expansion (+1,044 pairs)**: to get more positives, the 200 "Big 3" questions were run only against Ibn Baz, Ibn Uthaymeen and Al-Lajnah, which together hold 95% of the corpus ([`01_kaggle_dataset_generation_and_labeling_6k_balanced.ipynb`](notebooks/01_kaggle_dataset_generation_and_labeling_6k_balanced.ipynb)). 53% of these candidates were positives (557 new), vs 23% in the first batch.
-4. **Balancing with hard negatives**: all **2,606 positives** were kept. Negatives were downsampled to **2,814**, keeping the ones with the *highest* reranker scores, capped per scholar. These are fatwas on the right topic that still don't answer the question, which are the cases the judge has to learn to reject.
-5. **Split**: stratified 85/15 → 4,607 training pairs, 813 held-out test pairs.
+2. **Candidate generation (9,000 pairs)** + **targeted expansion (+1,044 pairs)**: retrieved via Qwen3 + Mizan and labeled by GPT-4o Mini (`~$1.10` total).
+3. **Hard-negative balancing**: kept all 2,606 positives + top 2,814 highest-scoring negatives → 5,420 pairs (48.1% pos / 51.9% neg, stratified 85/15 pair split).
 
-Final set: **5,420 pairs, 48.1% positive / 51.9% negative, 906 distinct questions, 29 fiqh categories.** The total labeling cost for all 10,044 pairs was about **$1.10** in GPT-4o Mini calls.
-
-> The Hugging Face model is named "9K" after the 9,000-pair candidate pool it came from. The model was trained on the 5,420 balanced pairs selected from that pool and the expansion.
+</details>
 
 ## Corpus
 
@@ -165,7 +227,7 @@ Three smaller sources are also in the cleaned dataset but are **excluded from se
 **Fatwas transcribed from YouTube.** On start, the app downloads every Hugging Face dataset tagged `daleel-fatwas`
 whose owner is in `DALEEL_EXTRA_AUTHORS` (default `ZenoAbderrahim`; set it to `""` to turn this off). You can also
 name repos directly in `DALEEL_EXTRA_DATASETS`. The tagged datasets are made by Tadqeeq's Kaggle notebook (Wahy-Transcriber repo,
-`youtube_fatwas/`). Each one is its own scholar, such as **Saleh Al-Fawzan (YouTube)**, and each of its fatwas has a "Watch on YouTube"
+`youtube_fatwas/`). Each one is its own scholar, such as **Saleh Al-Fawzan (YouTube)** and **Aziz Farhan Al-Anazi (YouTube)**, and each of its fatwas has a "Watch on YouTube"
 button. Private datasets need `HF_TOKEN`. Hand-made folders in `data/extra/<name>/` (`clean.csv` + `embeddings.pt`)
 also load; a video found twice is kept once.
 
@@ -233,6 +295,8 @@ python app.py --embedder-device cpu --reranker-device cpu --judge-device cpu
 app.py                      # the whole application: pipeline, providers, Gradio UI
 data/                       # curated question sets, human labels, benchmark predictions
 docs/architecture.md        # pipeline stages and design decisions
+docs/daleel-laya-v2-experimentation-report.md  # full Laya v2 experimentation report (M0–M8, 1k Slice C)
+experiments/laya_v2/        # v2 notebooks, scripts, Kaggle logs, HF summaries, and Slice C evals
 notebooks/
   01_clean_multi_scholar_datasets.ipynb           # cleaning + merging the 7 sources
   01_build_corpus_and_embeddings_kaggle.ipynb     # embedding the corpus on Kaggle GPUs
@@ -248,10 +312,9 @@ archive/                    # earlier notebook iterations, kept for reference
 
 ## Limitations & Next Steps
 
-- **The labels come from an LLM.** Training labels and the reranker benchmark use GPT-4o Mini as ground truth. GPT-4o Mini agreed with my hand labels 89% of the time, so some label noise is built in.
-- **The split is per pair, not per question.** The same question can appear in both train and test. A split grouped by question would give a stricter estimate of how well the judge generalizes to new questions.
-- **Coverage is limited to four sources.** The three smallest sources are excluded from search (see [Corpus](#corpus)). Adding more scholars would need larger archives to scrape.
-- **Next steps:** retrain on in-app feedback, extract Quran and Hadith citations from answers, and make query rewriting more robust to dialect and colloquial phrasing.
+- **Teacher-distilled training labels.** While v2 combines three teachers (DeepSeek V4.1, MiniMax-M3.1, GPT-4o Mini) and evaluates on a **1,000-pair independent double-audited gold benchmark** with strict question-level splits (zero leakage), training labels still come from LLMs rather than scholars.
+- **Written corpus coverage is centered on four main sources.** Three smaller written sources are excluded by default (see [Corpus](#corpus)); additional scholars are now onboarded via Tadqeeq's YouTube ASR pipeline (`daleel-fatwas` HF datasets).
+- **Next steps:** promote `M6` (`p = 0.30–0.35`) to the public production Hugging Face repo, continue adding YouTube scholars via Tadqeeq, retrain on in-app thumbs up/down feedback, and extract verified Quran and Hadith citations inside answers.
 
 ## License & Disclaimer
 

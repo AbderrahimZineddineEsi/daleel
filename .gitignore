@@ -16,7 +16,7 @@ data/*
 !data/250_fatwa_relevance_questions.csv
 !data/500_fatwa_relevance_questions.csv
 !data/200_big3_questions.csv
-!data/youtube_fawzan_test_questions.csv
+!data/youtube_fawzan_test_questions*.csv
 !data/evaluation_candidates_100.json
 !data/evaluation_candidates_100.csv
 !data/evaluation_ground_truth.json
@@ -35,7 +35,26 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Local artifacts (large bundles, tooling output)
+# Local artifacts & internal scratch notes (large bundles, tooling output)
 *.zip
 graphify-out/
 _local/
+daleel_multischolar_rag_ai_summary.md
+docs/daleel-laya-v2-handoff.md
+
+# Laya v2 experiment heavy data / raw prediction dumps / non-winning run folders (kept local until a later update)
+experiments/laya_v2/data/
+experiments/laya_v2/eval_unified/preds/
+experiments/laya_v2/slice_c/label_shards/
+experiments/laya_v2/slice_c/candidates_*.jsonl
+experiments/laya_v2/slice_c/seeds_*.json
+experiments/laya_v2/slice_c/raw_q_*.json
+experiments/laya_v2/hf_results/*/val_predictions.jsonl
+experiments/laya_v2/hf_results/*/eval_100_predictions.jsonl
+experiments/laya_v2/hf_results/M1_cont_ds_bal/
+experiments/laya_v2/hf_results/M2_cont_ds_unbal/
+experiments/laya_v2/hf_results/M3_base_ds_bal/
+experiments/laya_v2/hf_results/M4_base_ds_unbal/
+experiments/laya_v2/hf_results/M5_base_full_bal/
+experiments/laya_v2/hf_results/M7_base_mm_bal/
+experiments/laya_v2/hf_results/M8_base_mm_unbal/

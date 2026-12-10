@@ -1,0 +1,17 @@
+{
+  "total_pairs": 700,
+  "unique_questions": 140,
+  "by_bucket": {
+    "C1_written": 400,
+    "C2_fawzan_yt": 300
+  },
+  "by_scholar": {
+    "Ibn Baz": 100,
+    "Ibn Uthaymeen": 100,
+    "Al-Lajnah Ad-Daimah": 100,
+    "Saleh Al-Fawzan": 100,
+    "Saleh Al-Fawzan (YouTube)": 300
+  },
+  "shards": 7,
+  "elapsed_s": 99.1
+}

@@ -1,0 +1,56 @@
+{
+  "created": "2026-12-08",
+  "status": "COMPLETE_1000_GOLD",
+  "question_leakage": 0,
+  "overall_1000": {
+    "n": 1000,
+    "questions": 200,
+    "answers_it": 308,
+    "pos_pct": 30.8,
+    "related_only": 339,
+    "unrelated": 353
+  },
+  "C1_written": {
+    "n": 400,
+    "questions": 80,
+    "answers_it": 161,
+    "pos_pct": 40.2,
+    "related_only": 179,
+    "unrelated": 60
+  },
+  "C2_fawzan_yt": {
+    "n": 300,
+    "questions": 60,
+    "answers_it": 86,
+    "pos_pct": 28.7,
+    "related_only": 118,
+    "unrelated": 96
+  },
+  "C3_anazi_yt": {
+    "n": 300,
+    "questions": 60,
+    "answers_it": 61,
+    "pos_pct": 20.3,
+    "related_only": 42,
+    "unrelated": 197,
+    "by_style": {
+      "msa": {
+        "n": 200,
+        "questions": 40,
+        "answers_it": 41,
+        "pos_pct": 20.5,
+        "related_only": 27,
+        "unrelated": 132
+      },
+      "conversational": {
+        "n": 100,
+        "questions": 20,
+        "answers_it": 20,
+        "pos_pct": 20.0,
+        "related_only": 15,
+        "unrelated": 65
+      }
+    }
+  },
+  "sha256_16": "07a85a605b92f9a3"
+}

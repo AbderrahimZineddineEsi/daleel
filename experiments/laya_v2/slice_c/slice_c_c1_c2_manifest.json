@@ -1,0 +1,52 @@
+{
+  "created": "2026-12-06",
+  "status": "C1_C2_COMPLETE_AWAITING_C3",
+  "judge": "Independent Frontier LLM (7-shard pass + blind 2nd-pass arbitration on all 96 medium-conf items + 24 tie-breaks)",
+  "question_leakage_vs_all_prior": 0,
+  "audit_breakdown": {
+    "single_high_conf": 604,
+    "double_agreed": 72,
+    "tie_broken": 24
+  },
+  "overall_c1_c2": {
+    "n": 700,
+    "questions": 140,
+    "answers_it": 247,
+    "pos_pct": 35.3,
+    "related_only": 297,
+    "unrelated": 156,
+    "by_scholar": {
+      "Ibn Baz": 100,
+      "Ibn Uthaymeen": 100,
+      "Al-Lajnah Ad-Daimah": 100,
+      "Saleh Al-Fawzan": 100,
+      "Saleh Al-Fawzan (YouTube)": 300
+    }
+  },
+  "C1_written": {
+    "n": 400,
+    "questions": 80,
+    "answers_it": 161,
+    "pos_pct": 40.2,
+    "related_only": 179,
+    "unrelated": 60,
+    "by_scholar": {
+      "Ibn Baz": 100,
+      "Ibn Uthaymeen": 100,
+      "Al-Lajnah Ad-Daimah": 100,
+      "Saleh Al-Fawzan": 100
+    }
+  },
+  "C2_fawzan_yt": {
+    "n": 300,
+    "questions": 60,
+    "answers_it": 86,
+    "pos_pct": 28.7,
+    "related_only": 118,
+    "unrelated": 96,
+    "by_scholar": {
+      "Saleh Al-Fawzan (YouTube)": 300
+    }
+  },
+  "sha256_16": "87477b4571d22f2d"
+}
