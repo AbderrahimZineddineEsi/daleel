@@ -192,6 +192,14 @@ The app first used `Mizan-Rerank-V2`. I re-scored the full 10,044-pair labeled p
 
 v3-Turbo puts the correct ruling first more often (+4.4 pp Hit@1), which is what matters most in the UI. V2 is still better at separating relevant from irrelevant pairs overall (ROC-AUC). The Laya judge handles that separation in this pipeline, so v3-Turbo became the default. It also supports longer inputs (2,048 tokens are used here vs 1,024 for V2), so long fatwas get truncated less.
 
+### 4. Embedder query mode: raw vs. instruction-prompted
+
+`Qwen/Qwen3-Embedding-0.6B` supports asymmetric query instructions (`prompt_name="query"` or custom `Instruct:` prefixes) while keeping corpus vectors raw. To see whether adding a query prompt improves Stage 1 retrieval without re-indexing, we tuned 8 prompt variants on 600 dev questions (`deepseek_10k`) and evaluated the top candidates across **41,689 indexed fatwas** (`39,646` written + `2,043` Fawzan YouTube) on two held-out sets (`YouTube 55` and `Slice C` `C1+C2`).
+
+We kept **raw query encoding (no prompt)** in `app.py` instead of enabling `prompt_name="query"` or a custom `Instruct:` prompt:
+- **Overall retrieval wins with raw encoding:** On the unbiased `YouTube 55` benchmark (`fp32`), raw encoding beat `prompt_name="query"` on **Hit@20 (`87.3%` vs. `81.8%`)**, **Hit@5 (`67.3%` vs. `56.4%`)**, and **MRR (`0.583` vs. `0.532`)**, and led `Slice C` overall **Hit@1 (`70.0%` vs. `66.9%`)** and **MRR (`0.787` vs. `0.758`)**.
+- **Why:** Corpus entries are embedded as `title — answer`, and fatwa titles are frequently phrased like questions, so raw queries align naturally with title wording. Query instructions push embeddings toward prose answer bodies—which nudged within-scholar YouTube `Hit@20` up (`94.5% → 98.2%` on `YT55`) and raised candidate-pool `AUC` (`0.819 → 0.840` on `Slice C`), but pulled written fatwas ahead of the true YouTube match in global search. Since `Mizan-Rerank-v3-Turbo` and `Laya` already handle answer discrimination downstream, preserving higher Stage 1 global recall (`Hit@20`) matters more.
+
 ## Training Data: Clean 3-Teacher 20k Bundle (`v2_clean_3teacher`)
 
 While scaling Daleel to spoken YouTube fatwas, we audited the original v1 CSV (`10,044` rows) and discovered a silent column-name bug: **7,048 rows (70.2%) had empty `answer_text`**, meaning v1 (`M0`) had been labeled and trained on titles alone for most of its data. Fixing this produced the **20,030-pair Clean 3-Teacher** dataset behind `M6`:
