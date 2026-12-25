@@ -2,6 +2,7 @@
 import pytest
 
 import app as daleel
+from conftest import make_corpus
 
 
 @pytest.mark.parametrize("said, expected", [
@@ -46,8 +47,16 @@ def asked(monkeypatch):
 BOTH = dict(consensus_enabled=True, summary_enabled=True, show_n=4)
 
 
+def two_scholars(first="Ibn Baz", second="Ibn Uthaymeen"):
+    """Overall mode ranks title 7, 6, 5, 4 first: 7 and 6 are by one scholar, 5 and 4 by the other."""
+    df = make_corpus()
+    df["source"] = first
+    df.loc[[4, 5], "source"] = second
+    return df
+
+
 def test_fatwas_that_do_not_answer_are_left_out_but_still_shown(make_app, search, asked):
-    app = make_app()
+    app = make_app(two_scholars())
     got = asked(app, ["answers-it", "does-not-answer", "unknown", "does-not-answer"])
     r = search(app, judge_enabled=True, **BOTH)
     assert got == {"consensus": ["title 7", "title 5"], "summary": ["title 7", "title 5"]}
@@ -69,7 +78,20 @@ def test_nothing_is_summarized_when_no_fatwa_answers(make_app, search, asked):
 
 
 def test_without_a_judge_every_result_is_compared(make_app, search, asked):
-    app = make_app()
+    app = make_app(two_scholars())
     got = asked(app, [])
     search(app, judge_enabled=False, **BOTH)
     assert len(got["consensus"]) == len(got["summary"]) == 4
+
+
+@pytest.mark.parametrize("first, second, compared", [
+    ("Ibn Baz", "Ibn Uthaymeen", True), ("Ibn Baz", "Ibn Baz", False),
+    ("Saleh Al-Fawzan", "Saleh Al-Fawzan (YouTube)", False),  # the same scholar, written and spoken
+    ("Saleh Al-Fawzan (YouTube)", "Aziz Farhan Al-Anazi (YouTube)", True),
+])
+def test_an_agreement_needs_two_different_scholars(make_app, search, asked, first, second, compared):
+    app = make_app(two_scholars(first, second))
+    got = asked(app, ["answers-it"] * 4)
+    search(app, judge_enabled=True, **BOTH)
+    assert ("consensus" in got) is compared
+    assert len(got["summary"]) == 4  # the summary is still useful for one scholar

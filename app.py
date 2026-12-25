@@ -537,6 +537,11 @@ class Stat:
     note: str = ""
 
 
+def scholar_name(source: Any) -> str:
+    """The scholar behind a `source`: "Saleh Al-Fawzan (YouTube)" is the same scholar as "Saleh Al-Fawzan"."""
+    return re.sub(r"\s*\([^)]*\)\s*$", "", str(source)).strip()
+
+
 def usage_dict(prompt: Any = 0, completion: Any = 0, total: Any = None, cost: Any = 0.0) -> dict[str, Any]:
     prompt = int(prompt or 0)
     completion = int(completion or 0)
@@ -1814,9 +1819,10 @@ class FatwaApp:
             off_topic = {fid for fid, j in judge_map.items() if j.verdict == "does-not-answer"}
             compared = top_n[~top_n["fatwa_id"].isin(off_topic)].reset_index(drop=True)
 
-        # -- consensus classification (Gemini or JEV)
+        # -- consensus classification (Gemini or JEV). Two fatwas of one scholar are not an agreement between scholars.
         consensus_verdict: ConsensusVerdict | None = None
-        if consensus_enabled and len(compared) > 1:
+        n_scholars = compared["source"].map(scholar_name).nunique() if len(compared) else 0
+        if consensus_enabled and n_scholars > 1:
             if progress_cb:
                 progress_cb(0.88, "Classifying scholarly consensus..." if lang == "en" else "جاري تحليل التوافق الفقهي...")
             t0 = time.perf_counter()
@@ -1834,7 +1840,7 @@ class FatwaApp:
                 errors.append(msg)
                 steps.append(Stat("Consensus classification", dt, provider=consensus_provider, model=consensus_model, note="failed"))
         else:
-            steps.append(Stat("Consensus classification", 0.0, note="disabled" if not consensus_enabled else "insufficient results"))
+            steps.append(Stat("Consensus classification", 0.0, note="disabled" if not consensus_enabled else "needs two scholars"))
 
         # -- comparative summary
         summary_text: str | None = None
@@ -2128,7 +2134,7 @@ def render_pipeline(steps: list[Stat], lang: str = "ar") -> str:
     items = []
     cursor = 0.0
     for i, s in enumerate(real, 1):
-        state = "fail" if s.note == "failed" else "off" if s.note in ("disabled", "no candidates", "insufficient results") else "ok"
+        state = "fail" if s.note == "failed" else "off" if s.note in ("disabled", "no candidates", "needs two scholars") else "ok"
         left = cursor / denom * 100
         width = max(s.seconds / denom * 100, 0.8) if s.seconds > 0 else 0
         cursor += s.seconds
