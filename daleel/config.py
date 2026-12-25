@@ -118,3 +118,4 @@ class Settings:
     device_reranker: str = "cpu"
     device_judge: str = "cpu"
     warmup: bool = True
+    public_demo: bool = False  # hides what a public page must not offer: typing API keys, and votes (its disk is wiped)

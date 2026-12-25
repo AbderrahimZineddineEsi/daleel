@@ -10,7 +10,7 @@ import torch
 from .config import DEFAULT_DATA_DIR, Settings
 from .corpus import download_corpus, sync_hf_extra_datasets
 from .engine import SearchEngine
-from .web.page import CSS, build_ui
+from .web.page import build_ui, page_css
 from .web.theme import THEME
 
 
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
 
     launch_kw = {"server_name": args.host, "server_port": args.port, "share": args.share, "inbrowser": False}
     try:
-        demo.launch(**launch_kw, theme=THEME, css=CSS)
+        demo.launch(**launch_kw, theme=THEME, css=page_css(settings))
     except TypeError:  # older Gradio versions take the theme and CSS elsewhere
         demo.launch(**launch_kw)
     return 0

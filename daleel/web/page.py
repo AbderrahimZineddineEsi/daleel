@@ -31,16 +31,20 @@ from .render import (
 
 CSS = (STATIC / "style.css").read_text(encoding="utf-8")
 PAGE_JS = (STATIC / "page.js").read_text(encoding="utf-8")
+HIDE_VOTES_CSS = ".fq-card-votes { display: none !important; }"
 TOGGLE_THEME_JS = (STATIC / "toggle_theme.js").read_text(encoding="utf-8")
+
+
+def page_css(settings: Settings) -> str:
+    return CSS + HIDE_VOTES_CSS if settings.public_demo else CSS
 
 
 def build_ui(engine: SearchEngine, settings: Settings) -> gr.Blocks:
     c = SimpleNamespace()
     with gr.Blocks(title="Fatwa Search — Multi-Scholar RAG") as demo:
-        gr.HTML(f"<style>{CSS}</style>", visible=False)
+        gr.HTML(f"<style>{page_css(settings)}</style>", visible=False)
         c.sidebar_open = gr.State(False)
         c.lang = gr.State("ar")
-        gr.HTML(f"<script>{PAGE_JS}</script>", visible=False)
         _top_bar(c, engine)
         _search_box(c, engine)
         _result_tabs(c)
@@ -52,6 +56,8 @@ def build_ui(engine: SearchEngine, settings: Settings) -> gr.Blocks:
         c.theme_btn.click(fn=None, inputs=[], outputs=[], js=TOGGLE_THEME_JS)
         _connect_language(c, engine)
         _connect_settings(c)
+        # On load, because browsers do not run a <script> that is added to the page as HTML
+        demo.load(fn=None, js=f"() => {{ {PAGE_JS} }}")
     return demo
 
 
@@ -153,7 +159,9 @@ def _settings_sidebar(c: SimpleNamespace, engine: SearchEngine, settings: Settin
             )
             c.judge_enabled = gr.Checkbox(value=True, label="Judge each result")
             with gr.Group() as c.judge_opts:
-                c.judge_provider = gr.Radio(JUDGE_PROVIDERS, value=PROVIDER_LAYA, label="Judge")
+                c.judge_provider = gr.Radio(
+                    [PROVIDER_LAYA] if settings.public_demo else JUDGE_PROVIDERS, value=PROVIDER_LAYA, label="Judge"
+                )
                 c.judge_model = gr.Dropdown(
                     models_for(PROVIDER_LAYA), value=default_model_for(PROVIDER_LAYA),
                     label="Model", allow_custom_value=True, filterable=True,
@@ -171,7 +179,7 @@ def _settings_sidebar(c: SimpleNamespace, engine: SearchEngine, settings: Settin
                 info=I18N["ar"]["filter_info"],
             )
 
-        with gr.Accordion("2 · Optional AI features (API key needed)", open=False):
+        with gr.Accordion("2 · Optional AI features (API key needed)", open=False, visible=not settings.public_demo):
             gr.Markdown(
                 "All **off by default**. Each one calls a cloud LLM (Gemini or OpenRouter), "
                 "so it needs an API key and adds a few seconds and a small cost per search."

@@ -93,3 +93,29 @@ def test_a_search_from_the_page_fills_every_part(make_engine, tmp_path, monkeypa
     assert cards.count("<article") == 6 and "answers-it" in reranked and "title 3" in retrieved and error == ""
     handlers["handle_modal_feedback"].fn(state, json.dumps({"fid": next(iter(state["candidates"])), "type": "up"}))
     assert get_feedback_count(tmp_path) == 1
+
+
+def test_the_public_demo_offers_no_api_keys_and_no_votes(make_engine, tmp_path):
+    from daleel.config import Settings
+    from daleel.web.page import HIDE_VOTES_CSS, build_ui
+
+    def page(public_demo):
+        parts = build_ui(make_engine(), Settings(tmp_path, public_demo=public_demo)).blocks.values()
+        ai = next(p for p in parts if "API key needed" in str(getattr(p, "label", "")))
+        judge = next(p for p in parts if getattr(p, "label", "") == "Judge")
+        style = next(p.value for p in parts if "<style>" in str(getattr(p, "value", "")))
+        return ai.visible, len(judge.choices), HIDE_VOTES_CSS in style
+
+    assert page(False) == (True, 3, False)
+    assert page(True) == (False, 1, True)
+
+
+def test_the_page_script_runs_on_load(make_engine, tmp_path):
+    """It used to be a <script> inside gr.HTML, which browsers never run: the vote buttons did nothing."""
+    from daleel.config import Settings
+    from daleel.web.page import build_ui
+
+    ui = build_ui(make_engine(), Settings(tmp_path))
+    on_load = [f.js for f in ui.fns.values() if any(event == "load" for _, event in f.targets)]
+    assert any("window.openFeedbackModal = " in str(js) for js in on_load)
+    assert not any("<script" in str(getattr(b, "value", "")) for b in ui.blocks.values())
