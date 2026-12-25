@@ -396,14 +396,11 @@ def _connect_feedback(c: SimpleNamespace, settings: Settings) -> None:
 def _connect_language(c: SimpleNamespace, engine: SearchEngine) -> None:
     n_fatwas, available_scholars = len(engine.corpus.df), engine.scholars
 
-    def toggle_language(current_l: str, current_q_info: str, current_res: str):
+    def toggle_language(current_l: str, search_state: dict[str, Any]):
         new_l = "en" if current_l == "ar" else "ar"
-        q_info_up = gr.update()
-        if not current_q_info or "fq-empty-sm" in current_q_info:
-            q_info_up = gr.update(value=I18N[new_l]["empty_query"])
-        res_up = gr.update()
-        if not current_res or "fq-empty-title" in current_res:
-            res_up = gr.update(value=render_empty_results(new_l))
+        q_info_up = res_up = gr.update()  # results on the page stay (Gradio does not send an HTML panel's content back)
+        if not search_state:
+            q_info_up, res_up = gr.update(value=I18N[new_l]["empty_query"]), gr.update(value=render_empty_results(new_l))
         return (
             new_l,
             gr.update(value=I18N[new_l]["lang_btn"]),
@@ -429,7 +426,7 @@ def _connect_language(c: SimpleNamespace, engine: SearchEngine) -> None:
 
     c.lang_btn.click(
         fn=toggle_language,
-        inputs=[c.lang, c.query_info, c.results_html],
+        inputs=[c.lang, c.search_state],
         outputs=[
             c.lang, c.lang_btn, c.brand_html, c.query, c.search_mode, c.x_per_scholar, c.show_n, c.selected_scholars,
             c.settings_btn, c.filter_verdicts, c.sidebar_header, c.query_info, c.results_html,

@@ -119,3 +119,13 @@ def test_the_page_script_runs_on_load(make_engine, tmp_path):
     on_load = [f.js for f in ui.fns.values() if any(event == "load" for _, event in f.targets)]
     assert any("window.openFeedbackModal = " in str(js) for js in on_load)
     assert not any("<script" in str(getattr(b, "value", "")) for b in ui.blocks.values())
+
+
+def test_switching_the_language_keeps_the_results(make_engine, tmp_path):
+    from daleel.config import Settings
+    from daleel.web.page import build_ui
+
+    toggle = next(f.fn for f in build_ui(make_engine(), Settings(tmp_path)).fns.values() if f.name == "toggle_language")
+    before, after = toggle("ar", {}), toggle("ar", {"query": "q", "candidates": {}})
+    assert before[0] == after[0] == "en"
+    assert "Ready to search" in before[-1]["value"] and "value" not in after[-1]
