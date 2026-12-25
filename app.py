@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import functools
@@ -126,6 +127,15 @@ GEMINI_API_KEY_ENV = "GEMINI_API_KEY"
 OPENROUTER_API_KEY_ENV = "OPENROUTER_API_KEY"
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
+# API keys typed in Settings, for the current search only. They must not go into os.environ: with --share or --host
+# several people use one process, and one visitor's key would then pay for everybody's searches.
+_REQUEST_KEYS: ContextVar[dict[str, str]] = ContextVar("request_keys", default={})
+
+
+def find_api_key(env_name: str, custom_key: str | None = None) -> str:
+    """The key to use: the given one, then the one typed for this search, then the environment / .env."""
+    return (custom_key or "").strip() or _REQUEST_KEYS.get().get(env_name, "") or os.getenv(env_name, "").strip()
+
 
 PROVIDER_GEMINI = "Gemini"
 PROVIDER_OPENROUTER = "OpenRouter"
@@ -302,6 +312,33 @@ JEV_CONSENSUS_CRITERIA = {
     CONSENSUS_PARTIAL: "Scholars agree generally but diverge on conditions, details, or specific exceptions.",
     CONSENSUS_DISAGREE: "Scholars hold opposing or conflicting verdicts.",
 }
+
+
+def normalize_verdict(said: Any) -> str:
+    """One of VERDICTS or "unknown", from whatever a model wrote. Negations are checked first, because "does not
+    answer" also contains "answer". The LLM judges may say related-only / unrelated: neither answers the question."""
+    text = str(said or "").strip().lower().replace("_", "-").replace("\u2019", "'")
+    if text in VERDICTS:
+        return text
+    if re.search(r"\b(not|no|non|never|cannot|without)\b|n't\b|unanswer|related|irrelevant", text):
+        return "does-not-answer"
+    return "answers-it" if "answer" in text else "unknown"
+
+
+def normalize_consensus(said: Any) -> str:
+    """One of CONSENSUS_VERDICTS or "unknown". "disagree" contains "agree", so disagreement is checked first."""
+    text = str(said or "").strip().lower().replace("_", "-").replace("\u2019", "'")
+    if text in CONSENSUS_VERDICTS:
+        return text
+    if "part" in text and "agree" in text:
+        return CONSENSUS_PARTIAL
+    negated = re.search(r"\b(not|no|never|without)\b|n't\b", text)
+    if re.search(r"disagree|differ|diverge|conflict", text):
+        return CONSENSUS_AGREE if negated else CONSENSUS_DISAGREE
+    if "agree" in text:
+        return CONSENSUS_DISAGREE if negated else CONSENSUS_AGREE
+    return "unknown"
+
 
 # ---------------------------------------------------------------------------
 # Internationalization (Pure Arabic & Pure English — No Dual Language Mixing)
@@ -781,7 +818,7 @@ def load_project_assets(data_dir: Path):
         metadata_json = binbaz_meta if binbaz_meta.exists() else None
         print(f"Loading Bin Baz corpus from {clean_csv} and embeddings from {embeddings_pt}...")
     else:
-        missing = [p for p in (binbaz_csv, binbaz_emb) if not p.exists()]
+        missing = [p for p in (multi_csv, multi_emb) if not p.exists()]
         raise FileNotFoundError(
             f"Missing required data assets in {data_dir}. Missing:\n" + "\n".join(f"- {p}" for p in missing)
         )
@@ -820,6 +857,8 @@ def load_project_assets(data_dir: Path):
     missing_cols = required_cols - set(df.columns)
     if missing_cols:
         raise ValueError(f"CSV is missing required columns: {sorted(missing_cols)}")
+    # An empty cell is read as NaN, which would be shown to the user (and sent to the judge) as the word "nan".
+    df[["title", "question", "answer"]] = df[["title", "question", "answer"]].fillna("").astype(str)
 
     # Restrict to INCLUDED_SCHOLARS, applying the SAME mask to df rows and embedding rows
     # so positional alignment (df.iloc[i] <-> embeddings[i]) is preserved.
@@ -861,19 +900,31 @@ def _headers(api_key: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
 
-def _extract_json(text: str) -> dict[str, Any]:
+def _extract_json(text: str) -> Any:
+    """The JSON object or list in a model's reply, with or without a code fence or words around it."""
     text = (text or "").strip()
-    match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+    match = re.search(r"```(?:json)?\s*([\[{].*?[\]}])\s*```", text, re.DOTALL)
     if match:
         text = match.group(1).strip()
     try:
         return json.loads(text)
     except Exception:
         pass
-    start, end = text.find("{"), text.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        return json.loads(text[start : end + 1])
+    for opening, closing in ("{}", "[]"):
+        start, end = text.find(opening), text.rfind(closing)
+        if start != -1 and end > start:
+            try:
+                return json.loads(text[start : end + 1])
+            except ValueError:
+                continue
     raise ValueError(f"No JSON object found in response: {text[:200]}")
+
+
+class OpenRouterError(RuntimeError):
+    def __init__(self, status: int, text: str):
+        super().__init__(f"OpenRouter HTTP {status}: {text[:500]}")
+        # Asking again cannot fix a bad key, missing credit or a bad request; a timeout, rate limit or server error may pass.
+        self.can_retry = status in (408, 429) or status >= 500
 
 
 def openrouter_chat(
@@ -898,14 +949,14 @@ def openrouter_chat(
     for attempt in range(2):
         try:
             resp = requests.post(OPENROUTER_CHAT_URL, headers=_headers(api_key), json=payload, timeout=timeout)
-            if resp.status_code >= 400 and expect_json and "response_format" in payload:
+            if resp.status_code in (400, 404, 415, 422) and expect_json:
                 # Some models on OpenRouter do not support response_format; retry without it and extract JSON from output
                 payload_no_rf = dict(payload)
                 del payload_no_rf["response_format"]
                 resp = requests.post(OPENROUTER_CHAT_URL, headers=_headers(api_key), json=payload_no_rf, timeout=timeout)
 
             if resp.status_code >= 400:
-                raise RuntimeError(f"OpenRouter HTTP {resp.status_code}: {resp.text[:500]}")
+                raise OpenRouterError(resp.status_code, resp.text)
 
             data = resp.json()
             content = data["choices"][0]["message"]["content"]
@@ -916,6 +967,8 @@ def openrouter_chat(
             return (content or "").strip(), usage
         except Exception as e:
             last_err = e
+            if isinstance(e, OpenRouterError) and not e.can_retry:
+                raise
             if attempt == 0:
                 time.sleep(1.5)
     raise last_err
@@ -963,12 +1016,22 @@ def judge_system_prompt() -> str:
 def judge_user_prompt(user_query: str, candidates: pd.DataFrame, max_chars: int) -> str:
     lines = [f"User question: {user_query}\n\nCandidate fatwas:"]
     for idx, row in enumerate(candidates.itertuples(index=False)):
-        lines.append(f"\n--- Candidate {idx} (Scholar: {row.source}, fatwa_id: {row.fatwa_id}) ---")
+        # Only one number per candidate: with the fatwa_id here too, models could answer with either.
+        lines.append(f"\n--- Candidate {idx} (Scholar: {row.source}) ---")
         lines.append(f"Title: {str(row.title)[:max_chars]}")
         lines.append(f"Question: {str(row.question)[:max_chars]}")
         lines.append(f"Answer: {str(row.answer)[:max_chars]}")
-    lines.append("\nReturn JSON matching the schema for all candidates.")
+    lines.append(
+        '\nReturn one JSON object: {"judgements": [{"candidate_id": <the candidate number above>, "verdict": ..., '
+        '"confidence": "low" | "medium" | "high", "answer": ..., "explanation": ...}]}, with one entry per candidate.'
+    )
     return "\n".join(lines)
+
+
+def judgements_by_fatwa(by_number: dict[int, FatwaJudgement], candidates: pd.DataFrame) -> dict[int, FatwaJudgement]:
+    """Turn the candidate numbers of judge_user_prompt into fatwa ids. A candidate the model left out is "unknown"."""
+    left_out = FatwaJudgement(verdict="unknown", explanation="The judge gave no verdict for this fatwa.")
+    return {int(fid): by_number.get(idx, left_out) for idx, fid in enumerate(candidates["fatwa_id"])}
 
 
 # ---------------------------------------------------------------------------
@@ -979,8 +1042,7 @@ def judge_user_prompt(user_query: str, candidates: pd.DataFrame, max_chars: int)
 class FatwaApp:
     def __init__(self, settings: "Settings"):
         self.s = settings
-        self._gemini_client = None
-        self._openrouter_key: str | None = None
+        self._gemini_client: tuple[str, Any] | None = None  # (api key, client)
 
         print(f"Data dir: {settings.data_dir}")
         print(f"Embedder device: {settings.device_embedder}")
@@ -1029,25 +1091,24 @@ class FatwaApp:
     # -- clients -----------------------------------------------------------
 
     def ensure_gemini(self, custom_key: str | None = None):
-        api_key = (custom_key or "").strip() or os.getenv(GEMINI_API_KEY_ENV, "").strip()
+        api_key = find_api_key(GEMINI_API_KEY_ENV, custom_key)
         if not api_key:
             raise RuntimeError(
                 f"{GEMINI_API_KEY_ENV} is not set. Put it in .env, export it, or enter it in Settings."
             )
-        if self._gemini_client is None or getattr(self, "_gemini_key_used", None) != api_key:
+        cached = self._gemini_client
+        if cached is None or cached[0] != api_key:
             from google import genai
-            self._gemini_client = genai.Client(api_key=api_key)
-            self._gemini_key_used = api_key
-        return self._gemini_client
+            cached = self._gemini_client = (api_key, genai.Client(api_key=api_key))
+        return cached[1]
 
     def ensure_openrouter(self, custom_key: str | None = None) -> str:
-        api_key = (custom_key or "").strip() or os.getenv(OPENROUTER_API_KEY_ENV, "").strip()
+        api_key = find_api_key(OPENROUTER_API_KEY_ENV, custom_key)
         if not api_key:
             raise RuntimeError(
                 f"{OPENROUTER_API_KEY_ENV} is not set. Put it in .env, export it, or enter it in Settings."
             )
-        self._openrouter_key = api_key
-        return self._openrouter_key
+        return api_key
 
     # -- rewrite -----------------------------------------------------------
 
@@ -1194,13 +1255,13 @@ class FatwaApp:
             getattr(um, "total_token_count", None),
         )
         parsed = JudgeResponse.model_validate_json(response.text)
-        out = {
+        by_number = {
             int(j.candidate_id): FatwaJudgement(
-                verdict=j.verdict, confidence=j.confidence, answer=j.answer, explanation=j.explanation
+                verdict=normalize_verdict(j.verdict), confidence=j.confidence, answer=j.answer, explanation=j.explanation
             )
             for j in parsed.judgements
         }
-        return out, usage
+        return judgements_by_fatwa(by_number, candidates), usage
 
     def _judge_openrouter_chat(self, key, model, user_query, candidates, max_chars):
         data, usage = openrouter_chat(
@@ -1217,7 +1278,7 @@ class FatwaApp:
             if not judgements_list and "candidate_id" in data:
                 judgements_list = [data]
 
-        out: dict[int, FatwaJudgement] = {}
+        by_number: dict[int, FatwaJudgement] = {}
         for j in judgements_list:
             if not isinstance(j, dict):
                 continue
@@ -1229,28 +1290,13 @@ class FatwaApp:
             except (ValueError, TypeError):
                 continue
 
-            verdict = str(j.get("verdict", "unknown")).strip().lower().replace("_", "-")
-            if verdict not in VERDICTS:
-                if "answer" in verdict:
-                    verdict = "answers-it"
-                elif "related" in verdict:
-                    verdict = "related-only"
-                elif "unrelated" in verdict:
-                    verdict = "unrelated"
-                else:
-                    verdict = "unknown"
-
+            verdict = normalize_verdict(j.get("verdict"))
             conf = str(j.get("confidence", "medium")).lower()
             ans = str(j.get("answer", "")).strip()
             exp = str(j.get("explanation", "")).strip()
-            out[cid] = FatwaJudgement(verdict=verdict, confidence=conf, answer=ans, explanation=exp)
+            by_number[cid] = FatwaJudgement(verdict=verdict, confidence=conf, answer=ans, explanation=exp)
 
-        for row in candidates.itertuples(index=False):
-            fid = int(row.fatwa_id)
-            if fid not in out:
-                out[fid] = FatwaJudgement(verdict="unknown", confidence="low", answer="", explanation="Unclassified")
-
-        return out, usage
+        return judgements_by_fatwa(by_number, candidates), usage
 
     def _judge_jev(self, key, model, user_query, candidates, max_chars):
         state: dict[str, Any] = {"user_query": (user_query or "").strip(), "candidates": {}}
@@ -1278,11 +1324,9 @@ class FatwaApp:
         out: dict[int, FatwaJudgement] = {}
         for idx, fatwa_id in enumerate(ids):
             answer = answers.get(f"cand_{idx}", {}) or {}
-            choice = answer.get("choice")
+            choice = normalize_verdict(answer.get("choice"))
             confidence = answer.get("confidence")
             probabilities = answer.get("probabilities") or {}
-            if not isinstance(choice, str) or choice not in VERDICTS:
-                choice = choice or "unknown"
             try:
                 confidence = float(confidence) if confidence is not None else None
             except (TypeError, ValueError):
@@ -1354,7 +1398,7 @@ class FatwaApp:
             getattr(um, "total_token_count", None),
         )
         parsed = ConsensusClassificationModel.model_validate_json(response.text)
-        choice = parsed.consensus if parsed.consensus in CONSENSUS_VERDICTS else "unknown"
+        choice = normalize_consensus(parsed.consensus)
         return ConsensusVerdict(
             consensus=choice,
             confidence=parsed.confidence,
@@ -1421,15 +1465,7 @@ class FatwaApp:
         conf = 1.0
         exp = ""
         if isinstance(data, dict):
-            raw_c = str(data.get("consensus", "")).strip().lower().replace("_", "-")
-            if raw_c in CONSENSUS_VERDICTS:
-                choice = raw_c
-            elif "part" in raw_c and "agree" in raw_c:
-                choice = CONSENSUS_PARTIAL
-            elif "agree" in raw_c:
-                choice = CONSENSUS_AGREE
-            elif "disagree" in raw_c or "diff" in raw_c:
-                choice = CONSENSUS_DISAGREE
+            choice = normalize_consensus(data.get("consensus"))
 
             try:
                 conf = float(data.get("confidence", 1.0))
@@ -1627,16 +1663,14 @@ class FatwaApp:
         errors: list[str] = []
         t_start = time.perf_counter()
 
-        if gemini_api_key and gemini_api_key.strip():
-            os.environ[GEMINI_API_KEY_ENV] = gemini_api_key.strip()
-            self._gemini_client = None
-        if openrouter_api_key and openrouter_api_key.strip():
-            os.environ[OPENROUTER_API_KEY_ENV] = openrouter_api_key.strip()
-            self._openrouter_key = None
+        _REQUEST_KEYS.set({
+            GEMINI_API_KEY_ENV: (gemini_api_key or "").strip(),
+            OPENROUTER_API_KEY_ENV: (openrouter_api_key or "").strip(),
+        })
 
         user_query = (user_query or "").strip()
         if not user_query:
-            return "Please enter a question.", "", pd.DataFrame(), pd.DataFrame(), "", ""
+            return "Please enter a question.", "", pd.DataFrame(), pd.DataFrame(), "", "", pd.DataFrame(), {}, ""
 
         # Default scholars if none selected
         if not selected_scholars:
@@ -1720,7 +1754,7 @@ class FatwaApp:
                 t0_rerank = time.perf_counter()
                 pool = min(int(rerank_pool), len(retrieved))
                 reranked = self.rerank_candidates(search_query, retrieved.head(pool))
-                if min_rerank_score is not None:
+                if min_rerank_score is not None and len(reranked):
                     reranked = reranked[reranked["reranker_score"] >= float(min_rerank_score)].reset_index(drop=True)
                     reranked["rerank_rank"] = np.arange(1, len(reranked) + 1)
                 rerank_time = time.perf_counter() - t0_rerank
@@ -1752,6 +1786,9 @@ class FatwaApp:
                     if judge_provider == PROVIDER_LAYA
                     else f"{len(judge_map)} judged"
                 )
+                unrated = [j for j in judge_map.values() if j.verdict == "unknown"]
+                if unrated:
+                    errors.append(f"The judge could not rate {len(unrated)} of {len(judge_map)} results: {unrated[0].explanation}")
                 steps.append(
                     Stat("Judge", time.perf_counter() - t0, **usage, provider=judge_provider, model=judge_model, note=judge_note)
                 )
@@ -1810,7 +1847,7 @@ class FatwaApp:
 
         # -- verdict filtering
         if judge_enabled and judge_map and filter_verdicts:
-            allowed = set(filter_verdicts)
+            allowed = {*filter_verdicts, "unknown"}  # a fatwa the judge could not rate is shown, not lost
             keep = top_n["fatwa_id"].map(
                 lambda fid: (judge_map[int(fid)].verdict in allowed) if int(fid) in judge_map else True
             )
@@ -1900,6 +1937,12 @@ def esc(value: Any) -> str:
         .replace('"', "&quot;")
         .replace("'", "&#39;")
     )
+
+
+def js_arg(value: Any) -> str:
+    """A string argument for an inline onclick. The browser decodes HTML entities before it runs the script, so esc()
+    alone would let a quote in a title end the string: make it a JSON string first, then escape that for HTML."""
+    return esc(json.dumps(str(value), ensure_ascii=False))
 
 
 def verdict_badge_class(verdict: str) -> str:
@@ -2151,7 +2194,7 @@ def fatwa_card(
 
     scholar_label = esc(row.get("source", "Scholar"))
     fid = int(row['fatwa_id'])
-    title_esc = esc(row['title']).replace("'", "\\'").replace('"', "&quot;")
+    title_js = js_arg(row["title"])
 
     # Verdict badge (on the left of the sheikh's name in same round button style)
     verdict_badge_html = ""
@@ -2183,8 +2226,8 @@ def fatwa_card(
           </div>
         </div>
         <div class="fq-card-votes">
-          <button type="button" class="fq-vote-btn up" onclick="openFeedbackModal('{fid}', 'up', '{title_esc}')" title="Answers it" aria-label="Answers it"></button>
-          <button type="button" class="fq-vote-btn down" onclick="openFeedbackModal('{fid}', 'down', '{title_esc}')" title="Does not answer" aria-label="Does not answer"></button>
+          <button type="button" class="fq-vote-btn up" onclick="openFeedbackModal({js_arg(fid)}, {js_arg("up")}, {title_js})" title="Answers it" aria-label="Answers it"></button>
+          <button type="button" class="fq-vote-btn down" onclick="openFeedbackModal({js_arg(fid)}, {js_arg("down")}, {title_js})" title="Does not answer" aria-label="Does not answer"></button>
         </div>
       </header>
       <div class="fq-qblock"><div class="fq-label">{q_label}</div>
