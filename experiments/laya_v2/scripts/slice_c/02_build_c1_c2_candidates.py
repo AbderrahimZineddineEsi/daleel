@@ -24,7 +24,8 @@ DALEEL = Path(os.environ.get("DALEEL_ROOT", Path(__file__).resolve().parents[4])
 TADQEEQ = Path(os.environ.get("TADQEEQ_ROOT", DALEEL.parent / "Wahy-Transcriber"))
 DATA_DIR = DALEEL / "data"
 sys.path.insert(0, str(DALEEL))
-import app  # noqa: E402
+from daleel import config, corpus  # noqa: E402
+import daleel.retrieval  # noqa: E402,F401  (turns off the compiled mode that fails on older GPUs)
 
 YT_SOURCE = "Saleh Al-Fawzan (YouTube)"
 WRITTEN_SCHOLARS = ("Ibn Baz", "Ibn Uthaymeen", "Al-Lajnah Ad-Daimah", "Saleh Al-Fawzan")
@@ -84,8 +85,8 @@ def main():
         torch.load(DATA_DIR / "qwen3_06b_multi_scholar_embeddings.pt", map_location="cpu", weights_only=True).float(),
         dim=1,
     )
-    df, emb = app.append_extra_datasets(DATA_DIR, df, emb)
-    keep = df["source"].isin(app.INCLUDED_SCHOLARS).to_numpy()
+    df, emb, extra_scholars = corpus.append_extra_datasets(DATA_DIR, df, emb)
+    keep = df["source"].isin([*config.INCLUDED_SCHOLARS, *extra_scholars]).to_numpy()
     df = df.loc[keep].reset_index(drop=True)
     emb = emb[torch.as_tensor(keep)]
     df["vid"] = df["links"].fillna("").astype(str).str.extract(r"v=([\w-]{11})")[0].fillna("")
@@ -107,8 +108,8 @@ def main():
     from sentence_transformers import CrossEncoder, SentenceTransformer
 
     t0 = time.time()
-    embedder = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=device)
-    embedder.max_seq_length = app.EMBEDDER_MAX_SEQ_LENGTH
+    embedder = SentenceTransformer(config.EMBEDDER_MODEL_NAME, device=device)
+    embedder.max_seq_length = config.EMBEDDER_MAX_SEQ_LENGTH
     qv = embedder.encode(
         [q["question"] for q in questions],
         batch_size=32,
@@ -142,7 +143,7 @@ def main():
     # Rerank with Mizan
     t0 = time.time()
     reranker = CrossEncoder(
-        app.RERANKER_MODEL_NAME,
+        config.RERANKER_MODEL_NAME,
         max_length=1024,
         device=device,
         trust_remote_code=True,
@@ -157,7 +158,7 @@ def main():
                 all_pairs.append([qtxt, df.at[rid, "embed_text"][:1600]])
                 pair_meta.append((p["qi"], sch, rid))
 
-    print(f"[slice_c] reranking {len(all_pairs):,} pairs with {app.RERANKER_MODEL_NAME}...", flush=True)
+    print(f"[slice_c] reranking {len(all_pairs):,} pairs with {config.RERANKER_MODEL_NAME}...", flush=True)
     scores_all = predict_halving(reranker, all_pairs, batch=8)
     del reranker
     free_gpu()
@@ -220,7 +221,7 @@ def main():
                 "fatwa_id": str(df.at[rid, "fatwa_id"]),
                 "video_id": str(df.at[rid, "vid"]),
                 "title": str(df.at[rid, "title"]),
-                "answer_text": str(df.at[rid, "answer"])[: app.DEFAULT_MAX_CANDIDATE_CHARS],
+                "answer_text": str(df.at[rid, "answer"])[: config.DEFAULT_MAX_CANDIDATE_CHARS],
                 "embedding_score": round(float(sims[qi, rid]), 4),
                 "reranker_score": round(float(rr_sc), 4),
                 "rank_in_scholar": rank_in_sch,

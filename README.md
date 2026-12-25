@@ -196,7 +196,7 @@ v3-Turbo puts the correct ruling first more often (+4.4 pp Hit@1), which is what
 
 `Qwen/Qwen3-Embedding-0.6B` supports asymmetric query instructions (`prompt_name="query"` or custom `Instruct:` prefixes) while keeping corpus vectors raw. To see whether adding a query prompt improves Stage 1 retrieval without re-indexing, we tuned 8 prompt variants on 600 dev questions (`deepseek_10k`) and evaluated the top candidates across **41,689 indexed fatwas** (`39,646` written + `2,043` Fawzan YouTube) on two held-out sets (`YouTube 55` and `Slice C` `C1+C2`).
 
-We kept **raw query encoding (no prompt)** in `app.py` instead of enabling `prompt_name="query"` or a custom `Instruct:` prompt:
+We kept **raw query encoding (no prompt)** in `daleel/retrieval.py` instead of enabling `prompt_name="query"` or a custom `Instruct:` prompt:
 - **Overall retrieval wins with raw encoding:** On the unbiased `YouTube 55` benchmark (`fp32`), raw encoding beat `prompt_name="query"` on **Hit@20 (`87.3%` vs. `81.8%`)**, **Hit@5 (`67.3%` vs. `56.4%`)**, and **MRR (`0.583` vs. `0.532`)**, and led `Slice C` overall **Hit@1 (`70.0%` vs. `66.9%`)** and **MRR (`0.787` vs. `0.758`)**.
 - **Why:** Corpus entries are embedded as `title — answer`, and fatwa titles are frequently phrased like questions, so raw queries align naturally with title wording. Query instructions push embeddings toward prose answer bodies—which nudged within-scholar YouTube `Hit@20` up (`94.5% → 98.2%` on `YT55`) and raised candidate-pool `AUC` (`0.819 → 0.840` on `Slice C`), but pulled written fatwas ahead of the true YouTube match in global search. Since `Mizan-Rerank-v3-Turbo` and `Laya` already handle answer discrimination downstream, preserving higher Stage 1 global recall (`Hit@20`) matters more.
 
@@ -232,7 +232,7 @@ While scaling Daleel to spoken YouTube fatwas, we audited the original v1 CSV (`
 
 75 of the Ibn Baz entries have no answer text. The app leaves them out when it starts, so 39,571 of these fatwas are searchable.
 
-Three smaller sources are also in the cleaned dataset but are **excluded from search**: Abdullah al-Manee' (233 fatwas), Abdulaziz Aal ash-Sheikh (135) and Saleh bin Humaid (48). With so few fatwas, they rarely contain an answer to a given question. They mostly added near-miss results and made the per-scholar mode noisy. They were still used when building and evaluating the judge (the numbers above cover all seven sources). Re-enabling them is a one-line change to `INCLUDED_SCHOLARS` in `app.py`.
+Three smaller sources are also in the cleaned dataset but are **excluded from search**: Abdullah al-Manee' (233 fatwas), Abdulaziz Aal ash-Sheikh (135) and Saleh bin Humaid (48). With so few fatwas, they rarely contain an answer to a given question. They mostly added near-miss results and made the per-scholar mode noisy. They were still used when building and evaluating the judge (the numbers above cover all seven sources). Re-enabling them is a one-line change to `INCLUDED_SCHOLARS` in `daleel/config.py`.
 
 **Fatwas transcribed from YouTube.** On start, the app downloads every Hugging Face dataset tagged `daleel-fatwas`
 whose owner is in `DALEEL_EXTRA_AUTHORS` (default `ZenoAbderrahim`; set it to `""` to turn this off). You can also
@@ -306,12 +306,13 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests take a few seconds and need no GPU, model download, API key or corpus: the models are small fakes. They cover how a judge's or consensus model's answer is read, both search modes, the alignment of the corpus with its embeddings, saved feedback, and escaping in the results page. They do not measure search quality; the benchmarks above do.
+The tests take a few seconds and need no GPU, model download, API key or corpus: the models are small fakes. They cover how a judge's or consensus model's answer is read, both search modes, the alignment of the corpus with its embeddings, saved feedback, escaping in the results page, and that the search engine works without the page. They do not measure search quality; the benchmarks above do.
 
 ## Repository Layout
 
 ```
-app.py                      # the whole application: pipeline, providers, Gradio UI
+app.py                      # starts the app
+daleel/                     # the code: search engine, optional AI stages, web page (map in docs/architecture.md)
 data/                       # curated question sets, human labels, benchmark predictions
 docs/architecture.md        # pipeline stages and design decisions
 docs/daleel-laya-v2-experimentation-report.md  # full Laya v2 experimentation report (M0–M8, 1k Slice C)

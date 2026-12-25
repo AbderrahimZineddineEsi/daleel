@@ -24,7 +24,8 @@ OUT_DIR = Path(__file__).resolve().parent
 ANAZI_DIR = OUT_DIR / "c3_anazi_raw/daleel/extra/2026-12-08_0122_PLc1GC8q6KezH3lMcxGkPTBd8ZocfWFQ5"
 DALEEL = Path(os.environ.get("DALEEL_ROOT", Path(__file__).resolve().parents[4]))
 sys.path.insert(0, str(DALEEL))
-import app  # noqa: E402
+from daleel import config  # noqa: E402
+import daleel.retrieval  # noqa: E402,F401  (turns off the compiled mode that fails on older GPUs)
 
 
 def free_gpu() -> None:
@@ -72,8 +73,8 @@ def main():
     from sentence_transformers import CrossEncoder, SentenceTransformer
 
     t0 = time.time()
-    embedder = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=device)
-    embedder.max_seq_length = app.EMBEDDER_MAX_SEQ_LENGTH
+    embedder = SentenceTransformer(config.EMBEDDER_MODEL_NAME, device=device)
+    embedder.max_seq_length = config.EMBEDDER_MAX_SEQ_LENGTH
     qv = embedder.encode(
         [q["question"] for q in questions],
         batch_size=32,
@@ -101,7 +102,7 @@ def main():
 
     t0 = time.time()
     reranker = CrossEncoder(
-        app.RERANKER_MODEL_NAME,
+        config.RERANKER_MODEL_NAME,
         max_length=1024,
         device=device,
         trust_remote_code=True,
@@ -137,7 +138,7 @@ def main():
                 "fatwa_id": str(df.at[rid, "fatwa_id"]),
                 "video_id": str(df.at[rid, "vid"]),
                 "title": str(df.at[rid, "title"]),
-                "answer_text": str(df.at[rid, "answer"])[: app.DEFAULT_MAX_CANDIDATE_CHARS],
+                "answer_text": str(df.at[rid, "answer"])[: config.DEFAULT_MAX_CANDIDATE_CHARS],
                 "embedding_score": round(float(sims[qi, rid]), 4),
                 "reranker_score": round(float(rr_sc), 4),
                 "rank_in_scholar": rank_in_sch,

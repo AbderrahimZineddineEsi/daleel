@@ -5,7 +5,9 @@ import json
 import pandas as pd
 import pytest
 
-import app as daleel
+from daleel.schemas import FatwaJudgement
+from daleel.web.i18n import I18N
+from daleel.web.render import fatwa_card, link_label_key, render_consensus_box, render_results_cards
 
 NASTY = """it's "a" <img src=x onerror=alert(1)> \\ ');alert(2);('"""
 
@@ -25,10 +27,10 @@ def card(**changes):
     row = {"fatwa_id": 7, "source": "Ibn Baz", "title": "t", "question": "q", "answer": "a", "links": "",
            "embedding_score": 0.5, "reranker_score": 0.4, "retrieval_rank": 3, "rerank_rank": 1, "categories_list": []}
     row.update(changes)
-    return daleel.fatwa_card(pd.Series(row), lang="en")
+    return fatwa_card(pd.Series(row), lang="en")
 
 
-def test_a_title_cannot_leave_the_vote_button(make_app):
+def test_a_title_cannot_leave_the_vote_button():
     """The browser decodes &#39; before running onclick, so HTML escaping alone does not protect the script."""
     calls = [c for c in Page(card(title=NASTY)).onclick if c.startswith("openFeedbackModal(")]
     assert len(calls) == 2
@@ -52,20 +54,42 @@ def test_only_web_links_become_buttons(link, shown):
     ("https://ia800.us.archive.org/x.mp3", "archive_link"), ("https://notarchive.org/x", "original_link"), (None, "original_link"),
 ])
 def test_link_labels(link, key):
-    assert daleel.link_label_key(link) == key
+    assert link_label_key(link) == key
 
 
 def test_model_summary_cannot_add_html():
-    assert "img" not in Page(daleel.render_consensus_box(None, "**ok** <img src=x onerror=alert(1)>", "en")).tags
+    assert "img" not in Page(render_consensus_box(None, "**ok** <img src=x onerror=alert(1)>", "en")).tags
 
 
 def test_direct_answers_come_first():
     rows = pd.DataFrame([{"fatwa_id": i, "source": "s", "title": f"T{i}", "question": "", "answer": "", "links": "",
                           "embedding_score": 0.1, "reranker_score": 0.1, "retrieval_rank": i, "rerank_rank": i} for i in (1, 2)])
-    verdicts = {1: daleel.FatwaJudgement("does-not-answer"), 2: daleel.FatwaJudgement("answers-it")}
-    html = daleel.render_results_cards(rows, verdicts, True, lang="en")
+    verdicts = {1: FatwaJudgement("does-not-answer"), 2: FatwaJudgement("answers-it")}
+    html = render_results_cards(rows, verdicts, True, lang="en")
     assert html.index("T2") < html.index("T1")
 
 
 def test_both_languages_have_the_same_texts():
-    assert daleel.I18N["ar"].keys() == daleel.I18N["en"].keys()
+    assert I18N["ar"].keys() == I18N["en"].keys()
+
+
+def test_a_search_from_the_page_fills_every_part(make_engine, tmp_path, monkeypatch):
+    """Runs the page's own search function with the page's own default settings, then votes on a result."""
+    from daleel.config import Settings
+    from daleel.feedback import get_feedback_count
+    from daleel.stages import judge
+    from daleel.web.page import build_ui
+
+    class Laya:
+        def predict(self, state, schema):
+            return {"answers": {"relevance": {"choice": "answers-it", "probabilities": {"answers-it": 0.9, "does-not-answer": 0.1}}}}
+
+    monkeypatch.setattr(judge, "get_laya_agent", lambda *a, **k: Laya())
+    ui = build_ui(make_engine(), Settings(tmp_path))
+    handlers = {f.name: f for f in ui.fns.values()}
+    inputs = [getattr(c, "value", None) for c in handlers["search"].inputs]
+    updates = list(handlers["search"].fn("ما حكم الصيام؟", *inputs[1:], progress=lambda *a, **k: None))
+    question, timings, retrieved, reranked, cards, error, state = updates[-1]
+    assert cards.count("<article") == 6 and "answers-it" in reranked and "title 3" in retrieved and error == ""
+    handlers["handle_modal_feedback"].fn(state, json.dumps({"fid": next(iter(state["candidates"])), "type": "up"}))
+    assert get_feedback_count(tmp_path) == 1

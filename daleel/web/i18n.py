@@ -1,0 +1,173 @@
+"""Every text of the page, in Arabic and English."""
+from __future__ import annotations
+
+from ..config import SEARCH_MODE_OVERALL, SEARCH_MODE_PER_SCHOLAR
+from ..schemas import CONSENSUS_AGREE, CONSENSUS_DISAGREE, CONSENSUS_PARTIAL
+
+SEARCH_MODES = [
+    ("لكل عالم", SEARCH_MODE_PER_SCHOLAR),
+    ("الأفضل إجمالاً", SEARCH_MODE_OVERALL),
+]
+SEARCH_MODES_EN = [
+    ("Per scholar", SEARCH_MODE_PER_SCHOLAR),
+    ("Best overall", SEARCH_MODE_OVERALL),
+]
+
+VERDICT_LABELS = {
+    "answers-it": "Answers it",
+    "does-not-answer": "Does not answer",
+    "unknown": "Unknown",
+}
+VERDICT_LABELS_AR = {
+    "answers-it": "تجيب على السؤال",
+    "does-not-answer": "لا تجيب",
+    "unknown": "غير محدد",
+}
+VERDICT_ICONS = {
+    "answers-it": "✓",
+    "does-not-answer": "✕",
+    "unknown": "?",
+}
+
+CONSENSUS_LABELS = {
+    CONSENSUS_AGREE: "Agreement",
+    CONSENSUS_PARTIAL: "Partial Agreement",
+    CONSENSUS_DISAGREE: "Divergence",
+    "unknown": "Indeterminate",
+}
+CONSENSUS_LABELS_AR = {
+    CONSENSUS_AGREE: "متفقون",
+    CONSENSUS_PARTIAL: "اتفاق مع تفصيل",
+    CONSENSUS_DISAGREE: "مختلفون",
+    "unknown": "غير محدد",
+}
+CONSENSUS_ICONS = {
+    CONSENSUS_AGREE: "✓",
+    CONSENSUS_PARTIAL: "≈",
+    CONSENSUS_DISAGREE: "✕",
+    "unknown": "?",
+}
+
+# Shown while a search runs: stage -> (share done, Arabic, English)
+PROGRESS = {
+    "rewrite": (0.1, "جاري تحليل السؤال...", "Analyzing question..."),
+    "retrieve": (0.25, "جاري استرجاع الفتاوى...", "Retrieving candidate fatwas..."),
+    "rerank": (0.5, "جاري إعادة الترتيب بميزان v3 Turbo...", "Reranking with Mizan v3 Turbo..."),
+    "judge": (0.75, "جاري فحص الصلة بنموذج لَيا...", "Evaluating relevance with Laya..."),
+    "consensus": (0.88, "جاري تحليل التوافق الفقهي...", "Classifying scholarly consensus..."),
+    "summary": (0.94, "جاري تلخيص أقوال العلماء...", "Synthesizing comparative summary..."),
+    "done": (1.0, "اكتمل البحث!", "Complete!"),
+}
+
+I18N: dict[str, dict[str, str]] = {
+    "ar": {
+        "title": "محرك البحث الفقهي — فتاوى كبار العلماء",
+        "tagline_fmt": "{n:,} فتوى مفهرسة عبر {scholars} من كبار العلماء · بحث دلالي + إعادة ترتيب بميزان v3 Turbo + فحص الصلة بلَيا",
+        "theme_light": "نهار",
+        "theme_dark": "ليل",
+        "lang_btn": "English",
+        "settings_btn": "الإعدادات",
+        "placeholder": "اكتب سؤالك هنا…",
+        "search_mode_label": "الترتيب",
+        "mode_per_scholar": "لكل عالم",
+        "mode_overall": "الأفضل إجمالاً",
+        "x_per_scholar_label": "النتائج لكل عالم",
+        "show_n_label": "عدد النتائج",
+        "scholars_label": "العلماء",
+        "tab_results": "النتائج",
+        "tab_pipeline": "المسار الزمني",
+        "tab_debug": "التشخيص",
+        "empty_query": "",
+        "empty_results_title": "جاهز للبحث",
+        "empty_results_desc": "اكتب سؤالك الفقهي باللغة العربية أو بأي لغة أخرى للبحث في فتاوى كبار العلماء.",
+        "empty_failed": '<div class="fq-empty-sm">لم يعثر البحث على نتائج مطابقة.</div>',
+        "loading_query": '<div class="fq-loading"><div class="fq-spin"></div><span>جاري البحث وتحليل الفتاوى الفقهية…</span></div>',
+        "loading_results_title": "جاري الاسترجاع والتحليل…",
+        "sect_direct_answers": "إجابات مباشرة",
+        "sect_other_candidates": "نتائج أخرى ذات صلة",
+        "sect_all_candidates": "نتائج البحث",
+        "best_match": "الأقرب للسؤال",
+        "question_label": "السؤال",
+        "full_answer": "نص الإجابة كاملاً",
+        "copy_answer": "نسخ الإجابة",
+        "copied": "تم النسخ!",
+        "original_link": "المصدر ↗",
+        "youtube_link": "شاهد على يوتيوب ↗",
+        "archive_link": "استمع على archive.org ↗",
+        "verdict_answers": "تجيب على السؤال",
+        "verdict_does_not_answer": "لا تجيب",
+        "verdict_unknown": "غير محدد",
+        "consensus_agree": "متفقون",
+        "consensus_partial": "اتفاق مع تفصيل",
+        "consensus_disagree": "مختلفون",
+        "summary_title": "ملخص ومقارنة أقوال العلماء",
+        "modal_up_title": "تأكيد صحة الإجابة",
+        "modal_up_desc": "هل هذه الفتوى تجيب مباشرة وبدقة على سؤالك؟ سيتم حفظها كإجابة معتمدة لتدريب نموذج لَيا.",
+        "modal_down_title": "الإبلاغ عن عدم دقة الإجابة",
+        "modal_down_desc": "هل هذه الفتوى لا تجيب على سؤالك أو صُنفت بالخطأ؟ سيتم حفظ تقريرك لتحسين وتدريب نموذج لَيا.",
+        "modal_comment_placeholder": "ملاحظة أو توضيح إضافي (اختياري)...",
+        "modal_submit": "إرسال التقييم",
+        "modal_cancel": "إلغاء",
+        "toast_success": "جزاكم الله خيراً، تم تسجيل تقييمك لتدريب لَيا.",
+        "settings_title": "الإعدادات",
+        "settings_sub": "تخصيص نماذج الذكاء الاصطناعي وحدود الاسترجاع والتصفية.",
+        "filter_title": "تصفية النتائج بحسب الصلة",
+        "filter_info": "إظهار الفتاوى التي تطابق الأحكام المحددة فقط.",
+        "reset_btn": "استعادة الإعدادات الافتراضية",
+    },
+    "en": {
+        "title": "Fatwa Search — Multi-Scholar RAG",
+        "tagline_fmt": "{n:,} fatwas indexed across {scholars} scholars · semantic retrieval + Mizan v3 Turbo rerank + Laya AI verification",
+        "theme_light": "Light",
+        "theme_dark": "Dark",
+        "lang_btn": "العربية",
+        "settings_btn": "Settings",
+        "placeholder": "Type your question here…",
+        "search_mode_label": "Ranking",
+        "mode_per_scholar": "Per scholar",
+        "mode_overall": "Best overall",
+        "x_per_scholar_label": "Answers per scholar",
+        "show_n_label": "Results",
+        "scholars_label": "Scholars",
+        "tab_results": "Results",
+        "tab_pipeline": "Pipeline",
+        "tab_debug": "Debug",
+        "empty_query": "",
+        "empty_results_title": "Ready to search",
+        "empty_results_desc": "Enter a question in Arabic or any language. Multiple scholar datasets are indexed and ready to compare.",
+        "empty_failed": '<div class="fq-empty-sm">Search produced no matching results.</div>',
+        "loading_query": '<div class="fq-loading"><div class="fq-spin"></div><span>Searching and synthesizing across scholarly fatwas…</span></div>',
+        "loading_results_title": "Retrieving & analyzing…",
+        "sect_direct_answers": "Direct answers",
+        "sect_other_candidates": "Other related results",
+        "sect_all_candidates": "Search results",
+        "best_match": "Best match",
+        "question_label": "Question",
+        "full_answer": "Full answer",
+        "copy_answer": "Copy answer",
+        "copied": "Copied!",
+        "original_link": "Original ↗",
+        "youtube_link": "Watch on YouTube ↗",
+        "archive_link": "Listen on archive.org ↗",
+        "verdict_answers": "Answers it",
+        "verdict_does_not_answer": "Does not answer",
+        "verdict_unknown": "Unknown",
+        "consensus_agree": "Agreement",
+        "consensus_partial": "Partial Agreement",
+        "consensus_disagree": "Divergence",
+        "summary_title": "Comparative Summary of Scholarly Opinions",
+        "modal_up_title": "Confirm Direct Answer",
+        "modal_up_desc": "Does this fatwa directly and accurately answer your question? It will be saved as a verified answer to train Laya.",
+        "modal_down_title": "Report Inaccuracy",
+        "modal_down_desc": "Does this fatwa fail to answer your question or was it misclassified? Your report will help improve Laya.",
+        "modal_comment_placeholder": "Optional comment or explanation...",
+        "modal_submit": "Submit Feedback",
+        "modal_cancel": "Cancel",
+        "toast_success": "Thanks. Your feedback was saved for retraining Laya.",
+        "settings_title": "Settings",
+        "settings_sub": "Configure AI features, models, retrieval pools and filters.",
+        "filter_title": "Filter Verdicts",
+        "filter_info": "Show only fatwas matching the selected verdicts.",
+        "reset_btn": "Reset to defaults",
+    },
+}

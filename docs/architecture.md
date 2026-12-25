@@ -32,11 +32,49 @@ flowchart TD
 | **Consensus (optional)** | Classifies whether retrieved scholars agree (`agree`), partially agree (`partially-agree`), or diverge (`disagree`). | Gemini or JEV |
 | **Summary (optional)** | Synthesizes an objective Arabic summary comparing the scholars' positions with attribution. | Gemini |
 
+### Code map
+
+`daleel.engine` is the search; `daleel.web` is the page. The engine never imports the page, so it can be used alone. `tests/test_structure.py` checks this.
+
+| File | What it does |
+| --- | --- |
+| `daleel/engine.py` | `SearchEngine.search(question, options)`: runs the stages in order and returns a `SearchResult` |
+| `daleel/corpus.py` | Downloads and loads the fatwas and embeddings, adds extra (YouTube) datasets |
+| `daleel/retrieval.py` | Embedding search and reranking |
+| `daleel/stages/` | One file per AI step: `judge.py`, `rewrite.py`, `consensus.py`, `summary.py`. None depends on another |
+| `daleel/llm.py` | Calls to Gemini and OpenRouter, and the model lists |
+| `daleel/schemas.py` | The data passed between stages, and how a model's verdict is read |
+| `daleel/feedback.py` | Saves votes as training examples |
+| `daleel/config.py` | Models, limits, folders, API keys |
+| `daleel/web/` | `page.py` (controls), `render.py` (HTML), `i18n.py` (texts), `static/` (CSS and JavaScript) |
+
+**Use the search in another program** (`pip install git+https://github.com/AbderrahimZineddineEsi/daleel.git`):
+
+```python
+from pathlib import Path
+from daleel.config import Settings
+from daleel.corpus import download_corpus
+from daleel.engine import SearchEngine, SearchOptions
+
+data = Path("data")
+download_corpus(data)
+engine = SearchEngine.load(Settings(data_dir=data))
+result = engine.search("ما حكم التأمين على السيارات؟", SearchOptions(per_scholar=1))
+for fatwa in result.shown.itertuples():
+    print(fatwa.source, fatwa.title, result.judgements[fatwa.fatwa_id].verdict)
+```
+
+**Turn a step off:** set it to `None` in `SearchOptions` (for example `judge=None`).
+
+**Remove a step for good,** for example the summary: delete `stages/summary.py`, its block in `SearchEngine._compare()`, and its controls in `web/page.py` (`_settings_sidebar`, `_search_inputs`, `_options`, `_connect_settings`).
+
+**Add a step:** write `stages/<name>.py` with a function that returns `(value, usage)`, add an option and a result field in `engine.py`, and call it through `self._stage(...)`, which times it and reports a failure without stopping the search.
+
 ---
 
 ## 2. Multi-Scholar Corpus
 
-The cleaned corpus holds **40,062 fatwas** from seven sources. The app indexes the **four largest (39,646 fatwas)**. The three smallest sources are kept in the dataset but excluded from search, because a few hundred fatwas or fewer is too little coverage to answer most questions (see `INCLUDED_SCHOLARS` in `app.py`):
+The cleaned corpus holds **40,062 fatwas** from seven sources. The app indexes the **four largest (39,646 fatwas)**. The three smallest sources are kept in the dataset but excluded from search, because a few hundred fatwas or fewer is too little coverage to answer most questions (see `INCLUDED_SCHOLARS` in `daleel/config.py`):
 
 | Scholar / Source | Fatwas | Origin / Provenance | Indexed |
 | --- | --- | --- | :---: |

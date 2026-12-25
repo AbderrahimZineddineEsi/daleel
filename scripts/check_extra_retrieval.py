@@ -1,4 +1,4 @@
-"""Headless check that an extra dataset is searchable: load the corpus the way app.py does (so data/extra/ is
+"""Headless check that an extra dataset is searchable: load the corpus the way the app does (so data/extra/ is
 appended), embed each test question with the app's embedder, and report where the expected fatwa ranks:
 overall (all included scholars) and within its own source. Dense retrieval only (no rerank, no Laya).
 
@@ -17,7 +17,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import app  # noqa: E402  (module import does not launch the UI)
+from daleel import config, corpus  # noqa: E402
 
 
 def main() -> None:
@@ -30,18 +30,18 @@ def main() -> None:
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
 
-    # lean load: only the columns the check needs (the full corpus is ~0.5 GB in pandas), same row filter as app.py
+    # lean load: only the columns the check needs (the full corpus is ~0.5 GB in pandas), same row filter as the app
     data = ROOT / "data"
     df = pd.read_csv(data / "multi_scholar_clean.csv", usecols=["fatwa_id", "source", "title", "links"])
     emb = torch.load(data / "qwen3_06b_multi_scholar_embeddings.pt", map_location="cpu", weights_only=True).float()
     emb = torch.nn.functional.normalize(emb, dim=1)
-    df, emb = app.append_extra_datasets(data, df, emb)
-    keep = df["source"].isin(app.INCLUDED_SCHOLARS).to_numpy()
+    df, emb, extra_scholars = corpus.append_extra_datasets(data, df, emb)
+    keep = df["source"].isin([*config.INCLUDED_SCHOLARS, *extra_scholars]).to_numpy()
     df, emb = df.loc[keep].reset_index(drop=True), emb[torch.as_tensor(keep)]
     from sentence_transformers import SentenceTransformer
     dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[a.dtype]
-    model = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=a.device, model_kwargs={"torch_dtype": dtype})
-    model.max_seq_length = app.EMBEDDER_MAX_SEQ_LENGTH
+    model = SentenceTransformer(config.EMBEDDER_MODEL_NAME, device=a.device, model_kwargs={"torch_dtype": dtype})
+    model.max_seq_length = config.EMBEDDER_MAX_SEQ_LENGTH
 
     qs = pd.read_csv(a.questions)
     vid = df["links"].fillna("").str.extract(r"v=([\w-]{11})")[0]

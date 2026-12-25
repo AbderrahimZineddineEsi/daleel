@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "daleel"
+version = "2.0.0"
+description = "Search Arabic fatwas by meaning, and check which ones really answer the question"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.scripts]
+daleel = "daleel.cli:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["daleel*"]
+
+[tool.setuptools.package-data]
+"daleel.web" = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

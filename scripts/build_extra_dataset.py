@@ -5,7 +5,7 @@ Input: a fatwas.jsonl written by Tadqeeq's youtube_fatwas/scripts/run_tadqeeq.py
 text; `group`, when there is one, e.g. an archive.org ZIP's topic, becomes the row's categories), or a passages.jsonl from Tadqeeq's youtube_fatwas/kaggle/slice_lectures.py, where a long video (a lecture)
 is cut into passages: rows with `part`, `parts`, `start_s` (and a url that opens the video there). A passage's title
 is the lecture's, so passages skip the title/answer mismatch check. Output, in data/extra/<name>/ (loaded by
-app.py's append_extra_datasets):
+daleel/corpus.py's append_extra_datasets):
 
     clean.csv       the main corpus's schema: fatwa_id, source, title, question, answer, links, categories,
                     embed_text, embed_token_count, truncated   (question = title, for display),
@@ -57,7 +57,7 @@ def clean_answer(text: str) -> str:
 
 def categories(row: dict) -> str:
     """The row's `group` (an archive.org ZIP or folder, e.g. "أحكام الصيام") as a categories cell, written like the
-    main corpus's (a Python list literal: "['التفسير']"; app.py parse_categories reads it); "[]" without one."""
+    main corpus's (a Python list literal: "['التفسير']"; daleel/corpus.py parse_categories reads it); "[]" without one."""
     g = row.get("group")
     groups = [str(x).strip() for x in (g if isinstance(g, list) else [g]) if x is not None and str(x).strip()]
     return str(groups)
@@ -95,7 +95,7 @@ def main() -> None:
     is_part = df["part"].notna() if "part" in df.columns else pd.Series(False, index=df.index)
     if is_part.any():
         df["part"], df["parts"] = df["part"].astype("Int64"), df["parts"].astype("Int64")
-    df.insert(0, "fatwa_id", df.index)  # app.py renumbers after the main corpus
+    df.insert(0, "fatwa_id", df.index)  # daleel/corpus.py renumbers after the main corpus
 
     from sentence_transformers import SentenceTransformer
 

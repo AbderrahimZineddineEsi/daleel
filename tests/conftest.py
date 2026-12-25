@@ -10,7 +10,10 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import app as daleel  # noqa: E402
+from daleel import config, llm  # noqa: E402
+from daleel.corpus import Corpus, parse_categories  # noqa: E402
+from daleel.engine import SearchEngine, SearchOptions, SearchResult  # noqa: E402
+from daleel.retrieval import Reranker, Retriever  # noqa: E402
 
 DIM = 1024
 SCHOLARS = ["Ibn Baz", "Ibn Uthaymeen", "Saleh Al-Fawzan"]
@@ -18,17 +21,16 @@ SCHOLARS = ["Ibn Baz", "Ibn Uthaymeen", "Saleh Al-Fawzan"]
 
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
-    """No network, no real API keys, and the list of searched scholars restored after each test."""
+    """No network, no real API keys, and no key kept from another test."""
     def refuse(*args, **kwargs):
         raise AssertionError("a test tried to use the network")
 
-    monkeypatch.setattr(daleel.requests, "get", refuse)
-    monkeypatch.setattr(daleel.requests, "post", refuse)
-    monkeypatch.setattr(daleel.time, "sleep", lambda s: None)
-    monkeypatch.setattr(daleel.gr, "Warning", lambda *a, **k: None)
-    monkeypatch.setattr(daleel, "INCLUDED_SCHOLARS", list(daleel.INCLUDED_SCHOLARS))
-    # setenv first, so that a key the code writes during a test is also removed afterwards
-    for name in (daleel.GEMINI_API_KEY_ENV, daleel.OPENROUTER_API_KEY_ENV):
+    monkeypatch.setattr(llm.requests, "get", refuse)
+    monkeypatch.setattr(llm.requests, "post", refuse)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    config.use_request_keys()
+    # setenv, so that a key the code writes during a test is also removed afterwards
+    for name in (config.GEMINI_API_KEY_ENV, config.OPENROUTER_API_KEY_ENV):
         monkeypatch.setenv(name, "")
 
 
@@ -69,35 +71,19 @@ class FakeReranker:
 
 
 @pytest.fixture
-def make_app(tmp_path):
-    def build(df: pd.DataFrame | None = None):
-        app = daleel.FatwaApp.__new__(daleel.FatwaApp)
-        app.s = daleel.Settings(tmp_path, "cpu", "cpu", "cpu", False)
-        app._gemini_client = None
-        app.df = make_corpus() if df is None else df
-        app.df["categories_list"] = app.df["categories"].apply(daleel.parse_categories)
-        app.corpus_embeddings = torch.stack([unit(i) for i in range(len(app.df))])
-        app.available_scholars = sorted(app.df["source"].unique())
-        app.embedder, app.reranker, app.reranker_batch_size = FakeEmbedder(), FakeReranker(), 4
-        return app
+def make_engine():
+    def build(df: pd.DataFrame | None = None) -> SearchEngine:
+        df = make_corpus() if df is None else df
+        df["categories_list"] = df["categories"].apply(parse_categories)
+        corpus = Corpus(df, torch.stack([unit(i) for i in range(len(df))]))
+        return SearchEngine(Retriever(corpus, FakeEmbedder()), Reranker(FakeReranker(), batch_size=4))
     return build
 
 
 @pytest.fixture
 def search():
-    """run_search with the interface's default settings; keyword arguments change them."""
-    names = ("query_info", "stats", "retrieved", "reranked", "cards", "error", "rows", "judge_map", "search_query")
-
-    def run(app, query="ما حكم الصيام؟", **changes):
-        kw = dict(
-            search_mode=daleel.SEARCH_MODE_OVERALL, selected_scholars=list(app.available_scholars), x_per_scholar=2,
-            rewrite_enabled=False, rewrite_provider="", rewrite_model="",
-            judge_enabled=False, judge_provider=daleel.PROVIDER_LAYA, judge_model=daleel.DEFAULT_LAYA_MODEL,
-            consensus_enabled=False, consensus_provider="", consensus_model="",
-            summary_enabled=False, summary_provider="", summary_model="",
-            retrieve_k=8, rerank_pool=8, show_n=5, max_candidate_chars=3000, min_rerank_score=None,
-            filter_verdicts=list(daleel.VERDICTS), lang="en",
-        )
-        kw.update(changes)
-        return dict(zip(names, app.run_search(query, **kw), strict=True))
+    """A search that uses only the models on this computer; keyword arguments change the options."""
+    def run(engine, query="ما حكم الصيام؟", **changes) -> SearchResult:
+        options = dict(mode=config.SEARCH_MODE_OVERALL, retrieve_k=8, rerank_pool=8, judge=None)
+        return engine.search(query, SearchOptions(**{**options, **changes}))
     return run

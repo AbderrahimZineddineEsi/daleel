@@ -28,12 +28,14 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import app  # noqa: E402
+from daleel import config, corpus  # noqa: E402
+import daleel.retrieval  # noqa: E402,F401  (turns off the compiled mode that fails on older GPUs)
+from daleel.stages import judge  # noqa: E402
 
 SOURCE = "Saleh Al-Fawzan (YouTube)"
 PLAIN = "Saleh Al-Fawzan"
-POOL = app.DEFAULT_RERANK_POOL          # 20, as the app retrieves per scholar
-MAX_CHARS = app.DEFAULT_MAX_CANDIDATE_CHARS
+POOL = config.DEFAULT_RERANK_POOL          # 20, as the app retrieves per scholar
+MAX_CHARS = config.DEFAULT_MAX_CANDIDATE_CHARS
 # (a words of the question, a words of another YouTube fatwa's title that answers the same question)
 KNOWN_DUPLICATES = [
     ("لمست الأم عورة طفلها", "هل ينتقض وضوء الأم إذا مست عورة طفلها"),
@@ -51,7 +53,7 @@ def free_gpu() -> None:
 
 
 def predict_halving(model, pairs, batch: int):
-    """The app's _predict_with_oom_retry: halve the batch on CUDA out-of-memory."""
+    """Like daleel/retrieval.py's Reranker: halve the batch on CUDA out-of-memory."""
     while True:
         try:
             return model.predict(pairs, batch_size=batch, show_progress_bar=False)
@@ -68,7 +70,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--negatives-per-question", type=int, default=3)
-    ap.add_argument("--threshold", type=float, default=app.DEFAULT_LAYA_THRESHOLD)
+    ap.add_argument("--threshold", type=float, default=config.DEFAULT_LAYA_THRESHOLD)
     a = ap.parse_args()
     t_all = time.time()
 
@@ -77,8 +79,8 @@ def main() -> None:
                      usecols=["fatwa_id", "source", "title", "answer", "links", "embed_text"])
     emb = torch.nn.functional.normalize(
         torch.load(data / "qwen3_06b_multi_scholar_embeddings.pt", map_location="cpu", weights_only=True).float(), dim=1)
-    df, emb = app.append_extra_datasets(data, df, emb)
-    keep = df["source"].isin(app.INCLUDED_SCHOLARS).to_numpy()
+    df, emb, extra_scholars = corpus.append_extra_datasets(data, df, emb)
+    keep = df["source"].isin([*config.INCLUDED_SCHOLARS, *extra_scholars]).to_numpy()
     df, emb = df.loc[keep].reset_index(drop=True), emb[torch.as_tensor(keep)]
     df["vid"] = df["links"].fillna("").str.extract(r"v=([\w-]{11})")[0]
     yt = df.index[df["source"] == SOURCE].to_numpy()
@@ -88,8 +90,8 @@ def main() -> None:
     # ---- 1. retrieval ---------------------------------------------------------------------------------------------
     from sentence_transformers import CrossEncoder, SentenceTransformer
     t0 = time.time()
-    embedder = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=a.device)
-    embedder.max_seq_length = app.EMBEDDER_MAX_SEQ_LENGTH
+    embedder = SentenceTransformer(config.EMBEDDER_MODEL_NAME, device=a.device)
+    embedder.max_seq_length = config.EMBEDDER_MAX_SEQ_LENGTH
     qv = embedder.encode(qs["question"].tolist(), convert_to_tensor=True, normalize_embeddings=True).cpu().float()
     del embedder
     free_gpu()
@@ -109,12 +111,12 @@ def main() -> None:
 
     # ---- 2. rerank ------------------------------------------------------------------------------------------------
     t0 = time.time()
-    reranker = CrossEncoder(app.RERANKER_MODEL_NAME, max_length=app.RERANKER_MAX_LENGTH, device=a.device,
+    reranker = CrossEncoder(config.RERANKER_MODEL_NAME, max_length=config.RERANKER_MAX_LENGTH, device=a.device,
                             trust_remote_code=True, config_kwargs={"reference_compile": False})
     for it in items:
         for pool, key in ((it["yt_pool"], "yt"), (it["all_pool"], "all")):
             scores = predict_halving(reranker, [[it["question"], str(df.at[i, "embed_text"])] for i in pool],
-                                     app.RERANKER_SMALL_GPU_BATCH_SIZE)
+                                     config.RERANKER_SMALL_GPU_BATCH_SIZE)
             order = [pool[j] for j in sorted(range(len(pool)), key=lambda j: -scores[j])]
             it[f"rerank_{key}"] = order
             good = {it["expected"], *it["dups"]}
@@ -126,12 +128,12 @@ def main() -> None:
 
     # ---- 3. Laya judge --------------------------------------------------------------------------------------------
     t0 = time.time()
-    agent = app.get_laya_agent(app.DEFAULT_LAYA_MODEL, device=a.device)
+    agent = judge.get_laya_agent(config.DEFAULT_LAYA_MODEL, device=a.device)
 
     def judge(q: str, i: int, scholar: str) -> dict:
         state = {"user_query": q, "scholar": scholar, "fatwa_title": str(df.at[i, "title"]).strip(),
                  "fatwa_answer": str(df.at[i, "answer"])[:MAX_CHARS].strip()}
-        ans = agent.predict(state, app.LAYA_QUESTION_SCHEMA).get("answers", {}).get("relevance", {})
+        ans = agent.predict(state, judge.LAYA_QUESTION_SCHEMA).get("answers", {}).get("relevance", {})
         p = (ans.get("probabilities") or {}).get("answers-it")
         choice = ("answers-it" if float(p) >= a.threshold else "does-not-answer") if p is not None else ans.get("choice")
         return {"choice": choice, "p_answers": None if p is None else round(float(p), 4)}

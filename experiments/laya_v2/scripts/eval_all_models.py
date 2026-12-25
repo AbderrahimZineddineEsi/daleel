@@ -38,14 +38,15 @@ SLICE_C_PATH = Path(__file__).resolve().parent / "slice_c/slice_c_c1_c2_laya.jso
 HF_RESULTS_DIR = Path(__file__).resolve().parent / "hf_results"
 
 sys.path.insert(0, str(DALEEL))
-import app  # noqa: E402
+from daleel import config, corpus  # noqa: E402
+from daleel.stages import judge  # noqa: E402
 import laya  # noqa: E402
 from laya.agent import _fix_tokenizer_config  # noqa: E402
 
 HF_EXP_REPO = "ZenoAbderrahim/daleel-laya-v2-experiments"
 SOURCE_YT = "Saleh Al-Fawzan (YouTube)"
 PLAIN_YT = "Saleh Al-Fawzan"
-MAX_CHARS = app.DEFAULT_MAX_CANDIDATE_CHARS
+MAX_CHARS = config.DEFAULT_MAX_CANDIDATE_CHARS
 KNOWN_DUPLICATES = [
     ("لمست الأم عورة طفلها", "هل ينتقض وضوء الأم إذا مست عورة طفلها"),
     ("الاعتكاف في غير المسجد الحرام", "ما حكم الاستدلال بحديث «لا تشد الرحال»"),
@@ -135,8 +136,8 @@ def build_or_load_slice_b(device: str) -> List[Dict[str, Any]]:
         torch.load(DATA_DIR / "qwen3_06b_multi_scholar_embeddings.pt", map_location="cpu", weights_only=True).float(),
         dim=1,
     )
-    df, emb = app.append_extra_datasets(DATA_DIR, df, emb)
-    keep = df["source"].isin(app.INCLUDED_SCHOLARS).to_numpy()
+    df, emb, extra_scholars = corpus.append_extra_datasets(DATA_DIR, df, emb)
+    keep = df["source"].isin([*config.INCLUDED_SCHOLARS, *extra_scholars]).to_numpy()
     df = df.loc[keep].reset_index(drop=True)
     emb = emb[torch.as_tensor(keep)]
     df["vid"] = df["links"].fillna("").astype(str).str.extract(r"v=([\w-]{11})")[0]
@@ -144,8 +145,8 @@ def build_or_load_slice_b(device: str) -> List[Dict[str, Any]]:
 
     from sentence_transformers import SentenceTransformer
 
-    embedder = SentenceTransformer(app.EMBEDDER_MODEL_NAME, device=device)
-    embedder.max_seq_length = app.EMBEDDER_MAX_SEQ_LENGTH
+    embedder = SentenceTransformer(config.EMBEDDER_MODEL_NAME, device=device)
+    embedder.max_seq_length = config.EMBEDDER_MAX_SEQ_LENGTH
     qv = embedder.encode(qs["question"].tolist(), convert_to_tensor=True, normalize_embeddings=True, show_progress_bar=False).cpu().float()
     del embedder
     free_gpu()
@@ -217,7 +218,7 @@ def predict_rows(agent, rows: List[Dict[str, Any]], is_laya_fmt: bool) -> List[D
     for r in rows:
         t0 = time.perf_counter()
         state = r["state"]
-        questions = r["questions"] if is_laya_fmt else app.LAYA_QUESTION_SCHEMA
+        questions = r["questions"] if is_laya_fmt else judge.LAYA_QUESTION_SCHEMA
         res = agent.predict(state, questions)
         dt_ms = (time.perf_counter() - t0) * 1000.0
         ans = res.get("answers", {}).get("relevance", {})

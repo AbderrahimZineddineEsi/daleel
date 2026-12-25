@@ -58,3 +58,7 @@ experiments/laya_v2/hf_results/M4_base_ds_unbal/
 experiments/laya_v2/hf_results/M5_base_full_bal/
 experiments/laya_v2/hf_results/M7_base_mm_bal/
 experiments/laya_v2/hf_results/M8_base_mm_unbal/
+
+# Packaging
+build/
+*.egg-info/
