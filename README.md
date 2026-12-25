@@ -230,6 +230,8 @@ While scaling Daleel to spoken YouTube fatwas, we audited the original v1 CSV (`
 | Sheikh Saleh Al-Fawzan | الشيخ صالح بن فوزان الفوزان | 1,714 |
 | **Total indexed** | | **39,646** |
 
+75 of the Ibn Baz entries have no answer text. The app leaves them out when it starts, so 39,571 of these fatwas are searchable.
+
 Three smaller sources are also in the cleaned dataset but are **excluded from search**: Abdullah al-Manee' (233 fatwas), Abdulaziz Aal ash-Sheikh (135) and Saleh bin Humaid (48). With so few fatwas, they rarely contain an answer to a given question. They mostly added near-miss results and made the per-scholar mode noisy. They were still used when building and evaluating the judge (the numbers above cover all seven sources). Re-enabling them is a one-line change to `INCLUDED_SCHOLARS` in `app.py`.
 
 **Fatwas transcribed from YouTube.** On start, the app downloads every Hugging Face dataset tagged `daleel-fatwas`

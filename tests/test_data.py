@@ -36,11 +36,20 @@ def test_rows_and_embeddings_stay_together_after_filtering(tmp_path):
 
 def test_missing_text_is_empty_not_the_word_nan(tmp_path):
     df = make_corpus()
-    df.loc[0, "answer"] = None
     df.loc[1, "question"] = None
     write_corpus(tmp_path, df)
     out, _, _ = daleel.load_project_assets(tmp_path)
-    assert out.loc[0, "answer"] == "" and out.loc[1, "question"] == ""
+    assert out.loc[1, "question"] == ""
+
+
+def test_fatwas_without_an_answer_are_not_searchable(tmp_path):
+    df = make_corpus()
+    df.loc[0, "answer"] = None
+    df.loc[5, "answer"] = "  "
+    write_corpus(tmp_path, df)
+    out, emb, _ = daleel.load_project_assets(tmp_path)
+    assert len(out) == len(emb) == 10
+    assert [f"title {position(emb, i)}" for i in range(len(emb))] == list(out["title"])
 
 
 def test_extra_datasets_skip_repeated_and_excluded_videos(tmp_path):

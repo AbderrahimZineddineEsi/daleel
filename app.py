@@ -871,6 +871,13 @@ def load_project_assets(data_dir: Path):
     elif not keep.any():
         print(f"Warning: none of INCLUDED_SCHOLARS found in corpus sources {sorted(df['source'].dropna().unique())}; keeping all rows.")
 
+    # A fatwa without an answer has nothing to show or judge. Same mask for both, as above.
+    has_answer = (df["answer"].str.strip() != "").to_numpy()
+    if not has_answer.all():
+        df = df.loc[has_answer].reset_index(drop=True)
+        embeddings = embeddings[torch.as_tensor(has_answer.copy())].contiguous()
+        print(f"Left out {int((~has_answer).sum())} fatwas without an answer text.")
+
     if "categories" not in df.columns:
         df["categories"] = ""
     if "links" not in df.columns:
@@ -1800,15 +1807,22 @@ class FatwaApp:
         else:
             steps.append(Stat("Judge", 0.0, note="disabled" if not judge_enabled else "no candidates"))
 
+        # Consensus and summary compare answers to the question. A fatwa judged off-topic would look like a different
+        # opinion, so it is left out; one the judge could not rate stays in.
+        compared = top_n
+        if judge_map:
+            off_topic = {fid for fid, j in judge_map.items() if j.verdict == "does-not-answer"}
+            compared = top_n[~top_n["fatwa_id"].isin(off_topic)].reset_index(drop=True)
+
         # -- consensus classification (Gemini or JEV)
         consensus_verdict: ConsensusVerdict | None = None
-        if consensus_enabled and len(top_n) > 1:
+        if consensus_enabled and len(compared) > 1:
             if progress_cb:
                 progress_cb(0.88, "Classifying scholarly consensus..." if lang == "en" else "جاري تحليل التوافق الفقهي...")
             t0 = time.perf_counter()
             try:
                 consensus_verdict, usage = self.classify_consensus(
-                    consensus_provider, consensus_model, user_query, top_n
+                    consensus_provider, consensus_model, user_query, compared
                 )
                 steps.append(
                     Stat("Consensus classification", time.perf_counter() - t0, **usage,
@@ -1824,12 +1838,12 @@ class FatwaApp:
 
         # -- comparative summary
         summary_text: str | None = None
-        if summary_enabled and len(top_n) > 0:
+        if summary_enabled and len(compared) > 0:
             if progress_cb:
                 progress_cb(0.94, "Synthesizing comparative summary..." if lang == "en" else "جاري تلخيص أقوال العلماء...")
             t0 = time.perf_counter()
             try:
-                summary_text, usage = self.summarize_opinions(summary_provider, summary_model, user_query, top_n)
+                summary_text, usage = self.summarize_opinions(summary_provider, summary_model, user_query, compared)
                 steps.append(
                     Stat("Comparative summary", time.perf_counter() - t0, **usage,
                          provider=summary_provider, model=summary_model, note=f"{len(summary_text)} chars")

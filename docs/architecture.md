@@ -75,6 +75,8 @@ Users can toggle between two retrieval modes based on search intent:
 
 When multiple scholars' fatwas are retrieved, users frequently want to know: *Do they agree on this issue, and what are their respective stances?*
 
+When the judge is on, fatwas it labels `does-not-answer` are left out of both stages: an off-topic fatwa would look like a different opinion. They still appear in the results. A fatwa the judge could not rate stays in. Consensus needs at least two remaining fatwas.
+
 1. **Consensus Classification:**
    - **`agree`:** All scholars agree on the core ruling.
    - **`partially-agree`:** General agreement on the fundamental ruling with differences in conditions, details, or exceptions.
