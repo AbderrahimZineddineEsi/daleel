@@ -1,0 +1,83 @@
+"""Loading the corpus: row i of the table must always belong to row i of the embeddings."""
+import json
+
+import pandas as pd
+import pytest
+import torch
+
+import app as daleel
+from conftest import make_corpus, unit
+
+
+def write_corpus(folder, df, start=0, csv="multi_scholar_clean.csv", pt="qwen3_06b_multi_scholar_embeddings.pt"):
+    folder.mkdir(parents=True, exist_ok=True)
+    df.to_csv(folder / csv, index=False)
+    torch.save(torch.stack([unit(start + i) for i in range(len(df))]), folder / pt)
+
+
+def write_extra(folder, links, start, source="New Scholar (YouTube)"):
+    df = pd.DataFrame({"fatwa_id": range(len(links)), "source": source, "title": [f"extra {i}" for i in range(len(links))],
+                       "question": "q", "answer": "a", "links": links, "categories": "[]", "embed_text": "t"})
+    write_corpus(folder, df, start, "clean.csv", "embeddings.pt")
+
+
+def position(emb, i):
+    return int(emb[i].argmax())
+
+
+def test_rows_and_embeddings_stay_together_after_filtering(tmp_path):
+    df = make_corpus()
+    df.loc[[1, 5], "source"] = "Saleh bin Humaid"  # not in INCLUDED_SCHOLARS
+    write_corpus(tmp_path, df)
+    out, emb, _ = daleel.load_project_assets(tmp_path)
+    assert len(out) == len(emb) == 10
+    assert [f"title {position(emb, i)}" for i in range(len(emb))] == list(out["title"])
+
+
+def test_missing_text_is_empty_not_the_word_nan(tmp_path):
+    df = make_corpus()
+    df.loc[0, "answer"] = None
+    df.loc[1, "question"] = None
+    write_corpus(tmp_path, df)
+    out, _, _ = daleel.load_project_assets(tmp_path)
+    assert out.loc[0, "answer"] == "" and out.loc[1, "question"] == ""
+
+
+def test_extra_datasets_skip_repeated_and_excluded_videos(tmp_path):
+    write_corpus(tmp_path, make_corpus())
+    extra = tmp_path / "extra"
+    write_extra(extra / "a", ["https://youtu.be/1", "https://youtu.be/2", "https://youtu.be/2"], 20)
+    write_extra(extra / "b", ["https://youtu.be/1", "https://youtu.be/3", "https://youtu.be/4"], 30)
+    (extra / "b" / "exclusions.json").write_text(json.dumps({"links": {"https://youtu.be/4": {"reason": "x"}}}))
+    out, emb, _ = daleel.load_project_assets(tmp_path)
+    added = out.iloc[12:]
+    assert list(added["links"]) == ["https://youtu.be/1", "https://youtu.be/2", "https://youtu.be/3"]
+    assert [position(emb, i) for i in added.index] == [20, 21, 31]
+    assert out["fatwa_id"].is_unique
+    assert "New Scholar (YouTube)" in daleel.INCLUDED_SCHOLARS
+
+
+def test_a_broken_exclusions_file_hides_nothing(tmp_path):
+    (tmp_path / "exclusions.json").write_text("{not json")
+    assert daleel.excluded_links(tmp_path) == set()
+
+
+@pytest.mark.parametrize("rows, dim", [(5, 1024), (12, 8)])
+def test_embeddings_of_the_wrong_size_are_refused(tmp_path, rows, dim):
+    write_corpus(tmp_path, make_corpus().head(4) if rows == 5 else make_corpus())
+    torch.save(torch.ones(rows, dim), tmp_path / "qwen3_06b_multi_scholar_embeddings.pt")
+    with pytest.raises(ValueError):
+        daleel.load_project_assets(tmp_path)
+
+
+def test_missing_files_are_named(tmp_path):
+    with pytest.raises(FileNotFoundError, match="multi_scholar_clean.csv"):
+        daleel.load_project_assets(tmp_path)
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("['الفقه', 'الصيام']", ["الفقه", "الصيام"]), ("[]", []), ("", []), (None, []), (float("nan"), []),
+    (["a", " "], ["a"]), ("a, b;c", ["a", "b", "c"]),
+])
+def test_categories(value, expected):
+    assert daleel.parse_categories(value) == expected

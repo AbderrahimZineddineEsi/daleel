@@ -297,6 +297,15 @@ python app.py --embedder-device cpu --reranker-device cpu --judge-device cpu
 | `--share` | off | Create a temporary public Gradio link |
 | `--no-browser` | off | Don't open a browser tab on startup |
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests take a few seconds and need no GPU, model download, API key or corpus: the models are small fakes. They cover how a judge's or consensus model's answer is read, both search modes, the alignment of the corpus with its embeddings, saved feedback, and escaping in the results page. They do not measure search quality; the benchmarks above do.
+
 ## Repository Layout
 
 ```
@@ -315,6 +324,7 @@ notebooks/
   05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb  # reranker comparison
   02_run_on_colab.ipynb                           # run the app on Colab
 scripts/                    # question-set generators
+tests/                      # automated tests (pytest)
 archive/                    # earlier notebook iterations, kept for reference
 ```
 
