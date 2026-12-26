@@ -3,7 +3,7 @@
 Date: 2026-12-07. All 9 models evaluated on the **exact same 3 unseen gold benchmarks** (`1,085` inferences per model, zero leakage):
 - **Slice A (`eval_100`, `n=100`, 8 Qs):** Existing written gold (`49` `answers-it`, `13` `related-only`, `38` `unrelated`).
 - **Slice B (YouTube 55 Qs, `n=285`):** Exact `eval_youtube_judge.py` spec (`60` positives × `app_label`/`plain_label` + `165` easy negatives).
-- **Slice C (New Independent Double-Audited Gold, `n=700`, 140 unseen Qs):**
+- **Slice C (New LLM-Labeled Set, 96 less certain pairs checked twice, `n=700`, 140 unseen Qs):**
   - **C1 Written (`n=400`, 80 Qs):** `161` `answers-it`, `179` `related-only`, `60` `unrelated` (100 each: Ibn Baz, Ibn Uthaymeen, Al-Lajnah, Saleh Al-Fawzan).
   - **C2 Fawzan YouTube (`n=300`, 60 Qs):** `86` `answers-it`, `118` `related-only`, `96` `unrelated` (all 60 seed videos never appeared in training or test).
 

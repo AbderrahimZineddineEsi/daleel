@@ -3,7 +3,7 @@
 Date: 2026-12-08. Complete evaluation across ALL unseen benchmarks (`1,385` inferences per model, zero leakage):
 - **Slice A (`eval_100`, `n=100`, 8 Qs):** Existing written gold (`49` pos / `13` hard neg / `38` unrelated).
 - **Slice B (YouTube 55 Qs, `n=285`):** Exact `eval_youtube_judge.py` spec (`60` positives × 2 labels + `165` easy negatives).
-- **Slice C — Complete 1,000-Pair Independent Gold Set (`200` unseen Qs, `0` leakage, `sha256_16 = 07a85a605b92f9a3`):**
+- **Slice C — Complete 1,000-Pair LLM-Labeled Set, 122 pairs checked twice (`200` unseen Qs, `0` leakage, `sha256_16 = 07a85a605b92f9a3`):**
   - **C1 Written (`n=400`, 80 Qs):** `161` pos / `179` hard neg / `60` unrelated (100 each: Ibn Baz, Ibn Uthaymeen, Al-Lajnah, Saleh Al-Fawzan).
   - **C2 Fawzan YouTube (`n=300`, 60 Qs):** `86` pos / `118` hard neg / `96` unrelated (unseen non-test videos).
   - **C3 Aziz Farhan Al-Anazi YouTube (`n=300`, 60 Qs — 100% OOD unseen sheikh!):** `61` pos / `42` hard neg / `197` unrelated (**`200` Formal MSA + `100` Conversational Arabic**).

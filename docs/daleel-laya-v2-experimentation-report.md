@@ -13,7 +13,7 @@ Daleel's previous production relevance judge (**`M0`**, `ZenoAbderrahim/laya-mul
 1. **YouTube recall drop** (`42/60 = 70%` on the 55-question Fawzan YouTube test set).
 2. **Severe over-acceptance of hard negatives** (`47.8%` rejection on topically related but non-answering fatwas in our independent benchmark — barely better than a coin flip).
 
-Using Packet.ai's free serverless LLMs (**DeepSeek V4.1 Flash** and **MiniMax-M3.1-Flash**), we ran a full scientific program from teacher benchmarking → mass data generation → root-cause bug discovery & repair → 8 controlled Kaggle fine-tuning runs (`M1`–`M8`) → a brand-new **1,000-pair independent double-audited gold benchmark (Slice C)** covering written scholars, Fawzan YouTube, and a brand-new unseen YouTube sheikh (**Aziz Farhan Al-Anazi**, including colloquial/conversational Arabic queries).
+Using Packet.ai's free serverless LLMs (**DeepSeek V4.1 Flash** and **MiniMax-M3.1-Flash**), we ran a full scientific program from teacher benchmarking → mass data generation → root-cause bug discovery & repair → 8 controlled Kaggle fine-tuning runs (`M1`–`M8`) → a brand-new **1,000-pair benchmark (Slice C)**, labeled by a separate LLM, covering written scholars, Fawzan YouTube, and a brand-new unseen YouTube sheikh (**Aziz Farhan Al-Anazi**, including colloquial/conversational Arabic queries).
 
 ---
 
@@ -100,7 +100,7 @@ All 8 models were trained on Kaggle (**GPU T4 × 2**, DDP with `find_unused_para
 
 ## 6. Phase 5 — Building the 1,000-Pair Independent Gold Benchmark (Slice C)
 
-To choose the production winner with **zero teacher bias** (independent of GPT-4o Mini, DeepSeek, and MiniMax) and **zero leakage** (`0` overlap with all 2,712 prior training/test questions and all 55 YouTube test videos), we built **Slice C (`n = 1,000`, `200` unseen questions, `sha256_16 = 07a85a605b92f9a3`)**:
+To choose the production winner without favoring any teacher (the labels come from an LLM other than GPT-4o Mini, DeepSeek, and MiniMax) and **zero leakage** (`0` overlap with all 2,712 prior training/test questions and all 55 YouTube test videos), we built **Slice C (`n = 1,000`, `200` unseen questions, `sha256_16 = 07a85a605b92f9a3`)**:
 
 | Sub-Slice | Pairs | Questions | `answers-it` | `related-only` (hard neg) | `unrelated` | Composition & Design |
 |---|---:|---:|---:|---:|---:|---|
@@ -109,7 +109,7 @@ To choose the production winner with **zero teacher bias** (independent of GPT-4
 | **`C3_anazi_yt`** | **300** | 60 | 61 (`20.3%`) | 42 (`14.0%`) | 197 (`65.7%`) | **Brand-new unseen YouTube sheikh (Aziz Farhan Al-Anazi)** via Tadqeeq's new platform (`200` MSA + `100` Conversational Arabic) |
 | **Total Slice C** | **1,000** | **200** | **308 (`30.8%`)** | **339 (`33.9%`)** | **353 (`35.3%`)** | Nearly exact 1/3 – 1/3 – 1/3 3-class balance |
 
-**Labeling rigor:** Independent frontier LLM judges read full answers strictly 1 question + its 5 candidates at a time, assigning 3-class gold labels (`answers-it` / `related-only` / `unrelated`) + confidence tags. On `C1+C2`, all **96** medium-confidence items underwent blind second-pass arbitration (`72/96` agreed; `24` manually tie-broken). On `C3`, all 16 non-unrelated medium-confidence items were manually verified against full transcripts.
+**Labeling:** An LLM that is not one of the three teachers read full answers strictly 1 question + its 5 candidates at a time, assigning 3-class labels (`answers-it` / `related-only` / `unrelated`) + confidence tags. On `C1+C2`, all **96** medium-confidence items underwent blind second-pass arbitration (`72/96` agreed; `24` manually tie-broken). On `C3`, all 16 non-unrelated medium-confidence items were manually verified against full transcripts. In total, **878 of the 1,000 pairs were labeled once** and 122 got a second check. No scholar has reviewed the labels.
 
 ---
 

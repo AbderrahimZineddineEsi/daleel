@@ -15,5 +15,5 @@ Complete data-generation, fine-tuning, and 1,000-pair independent evaluation wor
 | `kaggle_logs/` | Raw Kaggle commit logs & notebooks from Pairs 1–4 |
 | `hf_results/` | Winning `M6_base_full_unbal` `run_summary.json` & `train_log.json`, plus `results_index.json` *(raw predictions and `M1`–`M5`/`M7`–`M8` kept local)* |
 | `eval_unified/` | Unified `M0`–`M8` benchmark reports (`unified_report_1k.md`, `unified_report_1k.json`, `unified_report.md`, `unified_report.json`) + per-model predictions (`preds/M0..M8/`) |
-| `slice_c/` | Complete 1,000-pair independent double-audited gold benchmark (`slice_c_1000_gold.jsonl`, `slice_c_1000_laya.jsonl`, `slice_c_1000_manifest.json`) |
+| `slice_c/` | Complete 1,000-pair benchmark, labeled by a separate LLM; 122 less certain pairs got a second check (`slice_c_1000_gold.jsonl`, `slice_c_1000_laya.jsonl`, `slice_c_1000_manifest.json`) |
 | `data/` | Frozen `daleel_laya_v2_bundle.zip` (`v2_clean_3teacher`), `bundle/`, `deepseek_10k/`, and `minimax_7034/` *(gitignored locally)* |

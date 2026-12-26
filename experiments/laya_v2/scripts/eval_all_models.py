@@ -1,7 +1,7 @@
 """Unified benchmark for M0..M8 across ALL 3 unseen gold slices:
   - Slice A: eval_100 (100 written pairs, 8 Qs, 3-class)
   - Slice B: YouTube Fawzan judge eval (55 Qs, 60 positives x2 labels + 165 easy negatives)
-  - Slice C: New independent double-audited gold (700 pairs, 140 Qs, 3-class)
+  - Slice C: New LLM-labeled set (96 less certain pairs checked twice; 700 pairs, 140 Qs, 3-class)
       * C1_written (400 pairs, 80 Qs)
       * C2_fawzan_yt (300 pairs, 60 Qs)
 

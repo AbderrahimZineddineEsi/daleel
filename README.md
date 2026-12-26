@@ -186,7 +186,7 @@ GPT-4o Mini was the v1 teacher (~$1.10 for 10,044 pairs). Its 2,996 clean `offic
 
 The app first used `Mizan-Rerank-V2`. I re-scored the full 10,044-pair labeled pool with each reranker ([`notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb`](notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb)). Metrics cover the **641 questions** that have at least one fatwa labeled `answers-it` by GPT-4o Mini.
 
-**Read this comparison as indicative only.** It was run before the [empty-answer bug](#training-data-clean-3-teacher-20k-bundle-v2_clean_3teacher) was found: about 70% of the pairs had no answer text, so their labels, and v3-Turbo's scores for them, are based on titles alone. It should be re-run on the repaired data.
+**Read this comparison as indicative only.** It was run before the [empty-answer bug](#training-data-clean-3-teacher-20k-bundle-v2_clean_3teacher) was found: about 70% of the pairs had no answer text, so their labels are based on titles alone, and so are the scores of both rerankers (for V2, a check on 48 of these pairs points to the same thing). It should be re-run on the repaired data.
 
 | Metric | Qwen3 embedder only | Mizan-Rerank-V2 | **Mizan-Rerank-v3-Turbo** |
 | :--- | :---: | :---: | :---: |
@@ -205,8 +205,9 @@ In this test, v3-Turbo puts the correct ruling first more often (+4.4 pp Hit@1),
 `Qwen/Qwen3-Embedding-0.6B` supports asymmetric query instructions (`prompt_name="query"` or custom `Instruct:` prefixes) while keeping corpus vectors raw. To see whether adding a query prompt improves Stage 1 retrieval without re-indexing, we tuned 8 prompt variants on 600 dev questions (`deepseek_10k`) and evaluated the top candidates across **41,689 indexed fatwas** (`39,646` written + `2,043` Fawzan YouTube) on two held-out sets (`YouTube 55` and `Slice C` `C1+C2`).
 
 We kept **raw query encoding (no prompt)** in `daleel/retrieval.py` instead of enabling `prompt_name="query"` or a custom `Instruct:` prompt:
-- **Overall retrieval wins with raw encoding:** On the unbiased `YouTube 55` benchmark (`fp32`), raw encoding beat `prompt_name="query"` on **Hit@20 (`87.3%` vs. `81.8%`)**, **Hit@5 (`67.3%` vs. `56.4%`)**, and **MRR (`0.583` vs. `0.532`)**, and led `Slice C` overall **Hit@1 (`70.0%` vs. `66.9%`)** and **MRR (`0.787` vs. `0.758`)**.
+- **Overall retrieval wins with raw encoding:** On the unbiased `YouTube 55` benchmark (`fp32`), raw encoding beat `prompt_name="query"` on **Hit@20 (`87.3%` vs. `81.8%`, or 48 vs. 45 of the 55 questions)**, **Hit@5 (`67.3%` vs. `56.4%`)**, and **MRR (`0.583` vs. `0.532`)**, and led `Slice C` overall **Hit@1 (`70.0%` vs. `66.9%`)** and **MRR (`0.787` vs. `0.758`)**.
 - **Why:** Corpus entries are embedded as `title — answer`, and fatwa titles are frequently phrased like questions, so raw queries align naturally with title wording. Query instructions push embeddings toward prose answer bodies—which nudged within-scholar YouTube `Hit@20` up (`94.5% → 98.2%` on `YT55`) and raised candidate-pool `AUC` (`0.819 → 0.840` on `Slice C`), but pulled written fatwas ahead of the true YouTube match in global search. Since `Mizan-Rerank-v3-Turbo` and `Laya` already handle answer discrimination downstream, preserving higher Stage 1 global recall (`Hit@20`) matters more.
+- **How sure this is:** the held-out sets are small, and on the 600 dev questions the two were tied (MRR `0.887` vs. `0.888`). The script and results are in [experiments/embedder_query_prompt](experiments/embedder_query_prompt/README.md).
 
 ## Training Data: Clean 3-Teacher 20k Bundle (`v2_clean_3teacher`)
 
@@ -326,6 +327,7 @@ docs/architecture.md        # pipeline stages and design decisions
 docs/daleel-laya-v2-experimentation-report.md  # full Laya v2 experimentation report (M0–M8, 1k Slice C)
 docs/benchmarks.md, docs/running.md  # full result tables; hardware and options
 deploy/huggingface/         # the live demo
+experiments/embedder_query_prompt/  # query prompt test for the embedder
 experiments/laya_v2/        # v2 notebooks, scripts, Kaggle logs, HF summaries, and Slice C evals
 notebooks/
   01_clean_multi_scholar_datasets.ipynb           # cleaning + merging the 7 sources
