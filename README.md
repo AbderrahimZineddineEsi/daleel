@@ -35,7 +35,7 @@ A retrieval pipeline over **39,646 Arabic fatwas** from four major Saudi scholar
 - **End-to-end RAG pipeline**: query rewrite → dense retrieval → cross-encoder reranking → relevance judging → cross-scholar consensus and summary, behind a bilingual (Arabic/English) Gradio UI.
 - **Fine-tuned relevance judge (v2 — `M6`)**: distilled a **20,030-pair Clean 3-Teacher** dataset (DeepSeek V4.1 Flash + MiniMax-M3.1 + clean GPT-4o Mini) across written and YouTube ASR fatwas into a local 322M model (`laya-multilingual`). On 1,000 pairs from 200 unseen questions, labeled by a separate LLM, it reaches **85.6% accuracy / 0.828 Macro F1 / 0.919 ROC-AUC** (**+17.6 pp** over v1 `M0`), **95.7%** on a brand-new unseen YouTube scholar, and **96.0%** on conversational Arabic — at ~33 ms per decision on a Kaggle T4 GPU and zero API cost.
 - **Audited data & ablation discipline**: caught and repaired a silent empty-answer bug affecting 70% of v1 labels, enforced strict question-level train/val splits (zero leakage), trained an 8-model controlled ablation matrix (`M1`–`M8`), and evaluated all 9 models (`M0`–`M8`) across 1,385 unseen pairs.
-- **Model selection backed by benchmarks**: benchmarked teacher LLMs across both v1 (7 judges) and v2 (free serverless reasoning models), and compared `Mizan-Rerank-v3-Turbo` with V2 across 641 queries.
+- **Model selection backed by benchmarks**: benchmarked teacher LLMs across both v1 (7 judges) and v2 (free serverless reasoning models), and selected `Mizan-Rerank-v3-Turbo` over V2 on 10,030 pairs (a correct fatwa first in 82.2% of questions vs. 77.0%).
 - **Expandable via YouTube & human-in-the-loop**: auto-loads transcribed YouTube scholar datasets tagged `daleel-fatwas` (via Tadqeeq) and logs UI thumbs up/down feedback for future fine-tuning rounds.
 
 ## Tech Stack
@@ -184,21 +184,23 @@ GPT-4o Mini was the v1 teacher (~$1.10 for 10,044 pairs). Its 2,996 clean `offic
 
 ### 3. Reranker upgrade: Mizan V2 → v3-Turbo
 
-The app first used `Mizan-Rerank-V2`. I re-scored the full 10,044-pair labeled pool with each reranker ([`notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb`](notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb)). Metrics cover the **641 questions** that have at least one fatwa labeled `answers-it` by GPT-4o Mini.
-
-**Read this comparison as indicative only.** It was run before the [empty-answer bug](#training-data-clean-3-teacher-20k-bundle-v2_clean_3teacher) was found: about 70% of the pairs had no answer text, so their labels are based on titles alone, and so are the scores of both rerankers (for V2, a check on 48 of these pairs points to the same thing). It should be re-run on the repaired data.
+The app first used `Mizan-Rerank-V2`. I scored the same **10,030 pairs** with both rerankers, using the full answers and the app's length limits (1,024 tokens for V2, 2,048 for v3-Turbo). The results cover the **753 questions** that have both fatwas that answer them and fatwas that do not:
 
 | Metric | Qwen3 embedder only | Mizan-Rerank-V2 | **Mizan-Rerank-v3-Turbo** |
 | :--- | :---: | :---: | :---: |
-| Hit@1 | 74.7% | 74.0% | **78.3%** |
-| MRR | 0.841 | 0.843 | **0.855** |
-| MAP | 0.786 | 0.799 | **0.809** |
-| NDCG@3 | 0.769 | 0.777 | **0.792** |
-| NDCG@10 | 0.860 | 0.867 | **0.871** |
-| Hit@3 | 92.7% | **94.2%** | 91.6% |
-| ROC-AUC | 0.828 | **0.911** | 0.868 |
+| Hit@1 | 74.4% | 77.0% | **82.2%** |
+| Hit@3 | 91.2% | 92.6% | **95.0%** |
+| MRR | 0.834 | 0.858 | **0.889** |
+| MAP | 0.768 | 0.806 | **0.844** |
+| NDCG@3 | 0.744 | 0.784 | **0.833** |
+| NDCG@10 | 0.847 | 0.871 | **0.898** |
+| ROC-AUC | 0.833 | 0.900 | **0.917** |
 
-In this test, v3-Turbo puts the correct ruling first more often (+4.4 pp Hit@1), which is what matters most in the UI. V2 is still better at separating relevant from irrelevant pairs overall (ROC-AUC). The Laya judge handles that separation in this pipeline, so v3-Turbo became the default. It also supports longer inputs (2,048 tokens are used here vs 1,024 for V2), so long fatwas get truncated less.
+- **v3-Turbo is better on every metric.** It puts a correct fatwa first 5.2 pp more often (95% interval: 2.1 to 8.3 pp).
+- **It also wins in the app's per-scholar mode** (Hit@1 81.3% vs. 77.4%) **and on Slice C**, which another LLM labeled (97.9% vs. 94.1%, 186 questions; its candidates were chosen with v3-Turbo).
+- **It is faster too:** 613 s vs. 766 s for the same 11,030 pairs on a GTX 1050.
+
+The labels come from LLMs (GPT-4o Mini and MiniMax-M3.1), not scholars. This replaces an earlier run ([notebook 05](notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb)) made before the [empty-answer bug](#training-data-clean-3-teacher-20k-bundle-v2_clean_3teacher) was found, when 70% of the pairs had only a title. Script and results: [experiments/reranker_comparison](experiments/reranker_comparison/README.md).
 
 ### 4. Embedder query mode: raw vs. instruction-prompted
 
@@ -328,6 +330,7 @@ docs/daleel-laya-v2-experimentation-report.md  # full Laya v2 experimentation re
 docs/benchmarks.md, docs/running.md  # full result tables; hardware and options
 deploy/huggingface/         # the live demo
 experiments/embedder_query_prompt/  # query prompt test for the embedder
+experiments/reranker_comparison/     # Mizan V2 vs v3-Turbo
 experiments/laya_v2/        # v2 notebooks, scripts, Kaggle logs, HF summaries, and Slice C evals
 notebooks/
   01_clean_multi_scholar_datasets.ipynb           # cleaning + merging the 7 sources
@@ -336,7 +339,7 @@ notebooks/
   02_kaggle_laya_eval_and_finetune_9k.ipynb       # zero-shot eval, fine-tuning, held-out test
   03_retrieval_evaluation_kaggle.ipynb            # early retrieval experiments (original vs rewritten queries)
   04_evaluation_and_benchmarking.ipynb            # human labeling UI + 7-judge LLM benchmark
-  05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb  # reranker comparison
+  05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb  # first reranker comparison (replaced)
   02_run_on_colab.ipynb                           # run the app on Colab
 scripts/                    # question-set generators
 tests/                      # automated tests (pytest)
@@ -348,7 +351,7 @@ archive/                    # earlier notebook iterations, kept for reference
 - **LLM labels for both training and testing.** The training labels come from three teachers (DeepSeek V4.1, MiniMax-M3.1, GPT-4o Mini) and the 1,000-pair benchmark was labeled by another LLM. No question is shared between them, but no scholar has reviewed either. Only the small `eval_100` set was labeled by hand.
 - **Written fatwas are the weakest group.** They are most of what the app searches, and the judge is 77.8% accurate on them, against 86.0% and 95.7% on the two YouTube sets.
 - **Written corpus coverage is centered on four main sources.** Three smaller written sources are excluded by default (see [Corpus](#corpus)); additional scholars are now onboarded via Tadqeeq's YouTube ASR pipeline (`daleel-fatwas` HF datasets).
-- **Next steps:** re-run the reranker comparison on the repaired data, continue adding YouTube scholars via Tadqeeq, retrain on in-app thumbs up/down feedback, and extract verified Quran and Hadith citations inside answers.
+- **Next steps:** continue adding YouTube scholars via Tadqeeq, retrain on in-app thumbs up/down feedback, and extract verified Quran and Hadith citations inside answers.
 
 ## License & Disclaimer
 

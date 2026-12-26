@@ -113,21 +113,23 @@ GPT-4o Mini was the v1 teacher (~$1.10 for 10,044 pairs). Its 2,996 clean `offic
 
 ### 3. Reranker upgrade: Mizan V2 → v3-Turbo
 
-The app first used `Mizan-Rerank-V2`. I re-scored the full 10,044-pair labeled pool with each reranker ([`notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb`](../notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb)). Metrics cover the **641 questions** that have at least one fatwa labeled `answers-it` by GPT-4o Mini.
-
-**Read this comparison as indicative only.** It was run before the [empty-answer bug](#training-data-clean-3-teacher-20k-bundle-v2_clean_3teacher) was found: about 70% of the pairs had no answer text, so their labels are based on titles alone, and so are the scores of both rerankers (for V2, a check on 48 of these pairs points to the same thing). It should be re-run on the repaired data.
+The app first used `Mizan-Rerank-V2`. I scored the same **10,030 pairs** with both rerankers, using the full answers and the app's length limits (1,024 tokens for V2, 2,048 for v3-Turbo). The results cover the **753 questions** that have both fatwas that answer them and fatwas that do not:
 
 | Metric | Qwen3 embedder only | Mizan-Rerank-V2 | **Mizan-Rerank-v3-Turbo** |
 | :--- | :---: | :---: | :---: |
-| Hit@1 | 74.7% | 74.0% | **78.3%** |
-| MRR | 0.841 | 0.843 | **0.855** |
-| MAP | 0.786 | 0.799 | **0.809** |
-| NDCG@3 | 0.769 | 0.777 | **0.792** |
-| NDCG@10 | 0.860 | 0.867 | **0.871** |
-| Hit@3 | 92.7% | **94.2%** | 91.6% |
-| ROC-AUC | 0.828 | **0.911** | 0.868 |
+| Hit@1 | 74.4% | 77.0% | **82.2%** |
+| Hit@3 | 91.2% | 92.6% | **95.0%** |
+| MRR | 0.834 | 0.858 | **0.889** |
+| MAP | 0.768 | 0.806 | **0.844** |
+| NDCG@3 | 0.744 | 0.784 | **0.833** |
+| NDCG@10 | 0.847 | 0.871 | **0.898** |
+| ROC-AUC | 0.833 | 0.900 | **0.917** |
 
-In this test, v3-Turbo puts the correct ruling first more often (+4.4 pp Hit@1), which is what matters most in the UI. V2 is still better at separating relevant from irrelevant pairs overall (ROC-AUC). The Laya judge handles that separation in this pipeline, so v3-Turbo became the default. It also supports longer inputs (2,048 tokens are used here vs 1,024 for V2), so long fatwas get truncated less.
+- **v3-Turbo is better on every metric.** It puts a correct fatwa first 5.2 pp more often (95% interval: 2.1 to 8.3 pp).
+- **It also wins in the app's per-scholar mode** (Hit@1 81.3% vs. 77.4%) **and on Slice C**, which another LLM labeled (97.9% vs. 94.1%, 186 questions; its candidates were chosen with v3-Turbo).
+- **It is faster too:** 613 s vs. 766 s for the same 11,030 pairs on a GTX 1050.
+
+The labels come from LLMs (GPT-4o Mini and MiniMax-M3.1), not scholars. This replaces an earlier run ([notebook 05](../notebooks/05_kaggle_mizan_v3_turbo_rerank_and_benchmark_10k.ipynb)) made before the [empty-answer bug](#training-data-clean-3-teacher-20k-bundle-v2_clean_3teacher) was found, when 70% of the pairs had only a title. Script and results: [experiments/reranker_comparison](../experiments/reranker_comparison/README.md).
 
 ### 4. Embedder query mode: raw vs. instruction-prompted
 

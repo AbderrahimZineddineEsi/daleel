@@ -35,6 +35,8 @@ Accuracy at a cutoff of 0.50. The app uses 0.30, which misses fewer real answers
 
 **What made the difference:** 70% of the v1 training rows had lost their answer text because of a wrong column name, so v1 had mostly learned from titles. I repaired the data, trained 8 versions to compare the choices, and kept the best.
 
+**The reranker was tested too:** on 10,030 pairs, Mizan v3 Turbo put a correct fatwa first in 82.2% of questions, against 77.0% for the older version.
+
 **Limits:** AI models labelled both the training data and the test pairs. Only the uncertain test pairs had a second check, and no scholar has reviewed the labels. Written fatwas, most of what the app searches, are also its weakest group.
 
 More: [all benchmarks](docs/benchmarks.md) · [the full experiment report](docs/daleel-laya-v2-experimentation-report.md)
