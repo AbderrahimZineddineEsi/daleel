@@ -20,7 +20,7 @@ You can compare scholars side by side or get one ranked list. Optional steps use
 
 ## Results
 
-The judge is a 322M-parameter model trained on 20,030 question and fatwa pairs. Tested on 1,000 pairs from 200 questions it had never seen:
+The judge is a 322M-parameter model trained on 18,039 question and fatwa pairs. Tested on 1,000 pairs from 200 questions it had never seen:
 
 | | Before (v1) | Now (v2) |
 | :--- | :---: | :---: |
@@ -30,6 +30,8 @@ The judge is a 322M-parameter model trained on 20,030 question and fatwa pairs. 
 | YouTube fatwas, a scholar not in the training data (300) | 69.3% | **95.7%** |
 
 Accuracy at a cutoff of 0.50. The app uses 0.30, which misses fewer real answers (84.9% on all pairs).
+
+**The trade-off:** v2 wrongly accepts 9% of the fatwas that do not answer, down from 40% in v1, but it finds 73% of the real answers instead of 86%. With the 0.30 cutoff, it finds 83% and wrongly accepts 14%.
 
 **What made the difference:** 70% of the v1 training rows had lost their answer text because of a wrong column name, so v1 had mostly learned from titles. I repaired the data, trained 8 versions to compare the choices, and kept the best.
 
